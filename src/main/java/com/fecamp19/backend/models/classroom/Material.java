@@ -13,7 +13,7 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
+//@AllArgsConstructor
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "material_id"))
 public class Material extends BaseEntity {
