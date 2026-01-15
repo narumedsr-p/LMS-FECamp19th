@@ -12,7 +12,7 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
+//@AllArgsConstructor
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "attendance_log_id"))
 public class AttendanceLog extends BaseEntity {
