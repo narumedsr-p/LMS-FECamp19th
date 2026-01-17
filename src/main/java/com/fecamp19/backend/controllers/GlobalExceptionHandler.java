@@ -1,7 +1,9 @@
 package com.fecamp19.backend.controllers;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -52,5 +54,17 @@ public class GlobalExceptionHandler {
         Map<String,String> errors = new HashMap<>();
         errors.put("message", ex.getReason());
         return ResponseEntity.status(ex.getStatusCode()).body(errors);
+    }
+
+    // Authentication Fail
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Map<String, String>> handleAuthenticationException(AuthenticationException ex) {
+        Map<String, String> body = new HashMap<>();
+
+        body.put("status", "error");
+        body.put("message", "Wrong username or password");
+        body.put("timestamp", java.time.Instant.now().toString());
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
     }
 }
