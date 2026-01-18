@@ -10,9 +10,6 @@ import lombok.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
 @Entity
 @Table(name = "board")
 @Getter
@@ -34,8 +31,6 @@ public class Board extends BaseEntity {
     @JoinColumn(name = "classroom_id")
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Classroom classroom;
-
-    private LocalDateTime timestamp;
 
     private boolean resolved;
 

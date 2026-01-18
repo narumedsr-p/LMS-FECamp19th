@@ -7,8 +7,6 @@ import lombok.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import java.time.LocalDateTime;
-
 @Entity
 @Table(name = "conversation")
 @Getter
@@ -29,6 +27,4 @@ public class Conversation extends BaseEntity {
     @JoinColumn(name = "board_id")
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Board board;
-
-    private LocalDateTime timestamp;
 }
