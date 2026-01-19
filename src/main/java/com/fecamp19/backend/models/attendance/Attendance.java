@@ -1,11 +1,14 @@
 package com.fecamp19.backend.models.attendance;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
 import com.fecamp19.backend.models.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.cglib.core.Local;
-
-import java.time.LocalDate;
 
 @Entity
 @Table(name = "attendance")
@@ -15,11 +18,19 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "attendance_id"))
+@EntityListeners(AuditingEntityListener.class)
 public class Attendance extends BaseEntity {
 
-    private LocalDate date;
+    @OneToMany(mappedBy = "attendance")
+    private List<AttendanceLog> attendanceLogs;
 
+    @CreatedDate
+    @Column(updatable = false, nullable = false)
+    private LocalDateTime date;
+
+    @Column(nullable = false)
     private String title;
 
+    @Column(columnDefinition = "TEXT")
     private String description;
 }
