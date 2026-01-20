@@ -1,0 +1,75 @@
+package com.fecamp19.backend.configs;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.Arrays;
+import java.util.List;
+
+@Configuration
+@EnableWebSecurity // Enabled Middleware
+@EnableMethodSecurity // for @PreAuthorize
+// Cors Filter -> Session Filter -> Auth Filter -> Authorization Filter
+public class SecurityConfig {
+
+    // Middleware
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(csrf -> csrf
+                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+                .cors(Customizer.withDefaults()) // look at CorsConfigurationSource
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/auth/login","/api/csrf").permitAll() // Allow login and get csrf token
+                        // Example /api/admin need role ADMIN in session
+                        // .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .anyRequest().authenticated() // Otherwise need Login
+                )
+                // Check SPRING_SESSION If login success ad session to DB (if not exist)
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED));
+
+        return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        // Frontend URL
+        configuration.setAllowedOrigins(List.of("http://localhost:3000"));
+
+        // List Allowed Method
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+
+        // Allow to send any header
+        configuration.setAllowedHeaders(List.of("*"));
+
+        // Allow browser send cookie to backend (for session)
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+
+    // Don't forget to use passwordEncoder.encode(rawPassword)
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
