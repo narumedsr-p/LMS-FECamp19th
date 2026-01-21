@@ -1,19 +1,22 @@
 package com.fecamp19.backend.models.iam;
 
+import com.fecamp19.backend.enums.ENGINEERDEPARTMENT;
 import com.fecamp19.backend.models.BaseEntity;
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import com.fecamp19.backend.models.classroom.Baan;
+import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
 @Table(name = "role")
 @Getter
 @Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 //@AllArgsConstructor
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "role_id"))
 public class Role extends BaseEntity {
+
+    @Column(name = "role_name")
+    private String roleName;
+
 }

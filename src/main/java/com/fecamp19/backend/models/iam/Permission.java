@@ -11,9 +11,13 @@ import lombok.*;
 @Table(name = "permission")
 @Getter
 @Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 //@AllArgsConstructor
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "permission_id"))
 public class Permission extends BaseEntity {
+
+    @Column(name = "permission_type")
+    private String permissionType;
+
 }
