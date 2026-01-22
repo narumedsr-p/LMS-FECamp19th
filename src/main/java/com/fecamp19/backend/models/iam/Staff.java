@@ -13,7 +13,7 @@ import org.hibernate.annotations.OnDeleteAction;
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-//@AllArgsConstructor
+@AllArgsConstructor
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "user_id"))
 public class Staff extends BaseEntity {
