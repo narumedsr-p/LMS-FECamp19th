@@ -1,10 +1,15 @@
 package com.fecamp19.backend.models.iam;
 
+import java.util.List;
+
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import com.fecamp19.backend.models.BaseEntity;
 import com.fecamp19.backend.models.classroom.Baan;
+import com.fecamp19.backend.models.interaction.Feedback;
+import com.fecamp19.backend.models.interaction.Remark;
+import com.fecamp19.backend.models.interaction.RemarkHistory;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -12,6 +17,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -43,6 +49,12 @@ public class Camper extends BaseEntity {
     @JoinColumn(name = "baan_id")
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Baan baan;
+
+    @OneToMany(mappedBy = "camper")
+    private List<Remark> remarks;
+
+    @OneToMany(mappedBy = "camper")
+    private List<RemarkHistory> remarkHistories;
 
     @Column(name = "name")
     private String name;

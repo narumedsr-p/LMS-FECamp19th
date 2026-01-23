@@ -1,9 +1,11 @@
-package com.fecamp19.backend.models.iam;
+package com.fecamp19.backend.models.interaction;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import com.fecamp19.backend.models.BaseEntity;
+import com.fecamp19.backend.models.iam.Camper;
+import com.fecamp19.backend.models.iam.Staff;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
