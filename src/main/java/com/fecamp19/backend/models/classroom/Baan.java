@@ -31,9 +31,6 @@ public class Baan extends BaseEntity {
     @OneToMany(mappedBy = "baan")
     private List<Classroom> classrooms;
 
-    @OneToMany(mappedBy = "baan")
-    private List<Remark> remarks;
-
     @Column(nullable = false)
     private String title;
     

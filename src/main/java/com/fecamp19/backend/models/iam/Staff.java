@@ -1,19 +1,26 @@
 package com.fecamp19.backend.models.iam;
 
+import java.util.List;
+
 import com.fecamp19.backend.enums.ENGINEERDEPARTMENT;
 import com.fecamp19.backend.models.BaseEntity;
 import com.fecamp19.backend.models.classroom.Baan;
+
 import jakarta.persistence.*;
 import lombok.*;
+
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+
+import com.fecamp19.backend.models.interaction.Remark;
+import com.fecamp19.backend.models.interaction.RemarkVisitTime;
 
 @Entity
 @Table(name = "staff")
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-//@AllArgsConstructor
+@AllArgsConstructor
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "user_id"))
 public class Staff extends BaseEntity {
@@ -28,6 +35,12 @@ public class Staff extends BaseEntity {
     @JoinColumn(name = "baan_id", nullable = true)
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Baan baan;
+
+    @OneToMany(mappedBy = "staff")
+    private List<Remark> remarks;
+
+    @OneToMany(mappedBy = "staff")
+    private List<RemarkVisitTime> remarkVisitTimes;
 
     @Column(name = "name")
     private String name;
