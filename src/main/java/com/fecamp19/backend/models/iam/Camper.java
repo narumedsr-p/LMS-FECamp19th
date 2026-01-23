@@ -7,9 +7,8 @@ import org.hibernate.annotations.OnDeleteAction;
 
 import com.fecamp19.backend.models.BaseEntity;
 import com.fecamp19.backend.models.classroom.Baan;
-import com.fecamp19.backend.models.interaction.Feedback;
 import com.fecamp19.backend.models.interaction.Remark;
-import com.fecamp19.backend.models.interaction.RemarkHistory;
+import com.fecamp19.backend.models.interaction.RemarkVisitTime;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -54,7 +53,7 @@ public class Camper extends BaseEntity {
     private List<Remark> remarks;
 
     @OneToMany(mappedBy = "camper")
-    private List<RemarkHistory> remarkHistories;
+    private List<RemarkVisitTime> remarkVisitTimes;
 
     @Column(name = "name")
     private String name;

@@ -13,7 +13,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import com.fecamp19.backend.models.interaction.Remark;
-import com.fecamp19.backend.models.interaction.RemarkHistory;
+import com.fecamp19.backend.models.interaction.RemarkVisitTime;
 
 @Entity
 @Table(name = "staff")
@@ -40,7 +40,7 @@ public class Staff extends BaseEntity {
     private List<Remark> remarks;
 
     @OneToMany(mappedBy = "staff")
-    private List<RemarkHistory> remarkHistories;
+    private List<RemarkVisitTime> remarkVisitTimes;
 
     @Column(name = "name")
     private String name;

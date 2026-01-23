@@ -24,7 +24,7 @@ import lombok.Setter;
 
 @Entity
 @Table(
-    name = "remark_history",
+    name = "remark_visit_time",
     uniqueConstraints = {
         @UniqueConstraint(
             name = "unique_staff_id_user_id",
@@ -37,8 +37,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@AttributeOverride(name = "id", column = @Column(name = "remark_history_id"))
-public class RemarkHistory extends BaseEntity {
+@AttributeOverride(name = "id", column = @Column(name = "remark_visit_time_id"))
+public class RemarkVisitTime extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = "staff_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
