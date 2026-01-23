@@ -16,6 +16,7 @@ import org.hibernate.annotations.OnDeleteAction;
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "conversation_id"))
 public class Conversation extends BaseEntity {
+    @Column(nullable = false)
     private String message;
 
     @ManyToOne
@@ -24,7 +25,7 @@ public class Conversation extends BaseEntity {
     private User user;
 
     @ManyToOne
-    @JoinColumn(name = "board_id")
+    @JoinColumn(name = "board_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Board board;
 }

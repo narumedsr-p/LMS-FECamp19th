@@ -39,7 +39,7 @@ public class Remark extends BaseEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Camper camper;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String note;
     
 }

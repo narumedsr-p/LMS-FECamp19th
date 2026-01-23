@@ -2,53 +2,50 @@ package com.fecamp19.backend.models.interaction;
 
 import java.time.LocalDateTime;
 
+import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import com.fecamp19.backend.models.BaseEntity;
 import com.fecamp19.backend.models.iam.Camper;
 import com.fecamp19.backend.models.iam.Staff;
 
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 @Entity
-@Table(
-    name = "remark_visit_time",
-    uniqueConstraints = {
-        @UniqueConstraint(
-            name = "unique_staff_id_user_id",
-            columnNames = {"staff_id", "user_id"}
-        )
-    }
-)
+@Table(name = "remark_visit_time")
+@EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@AttributeOverride(name = "id", column = @Column(name = "remark_visit_time_id"))
-public class RemarkVisitTime extends BaseEntity {
+public class RemarkVisitTime {
+
+    @EmbeddedId
+    private RemarkVisitTimePK id;
+
+    @MapsId("staffId")
     @ManyToOne
     @JoinColumn(name = "staff_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Staff staff;
 
+    @MapsId("camperId")
     @ManyToOne
     @JoinColumn(name = "camper_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Camper camper;
 
-    @Column(nullable = true)
+    @Column(nullable = false)
     private LocalDateTime visitAt;
+
+    @CreatedDate
+    @Column(updatable = false, nullable = false)
+    private LocalDateTime createdAt;
 }
