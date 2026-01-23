@@ -1,6 +1,6 @@
-package com.fecamp19.backend.repositories.classroom;
+package com.fecamp19.backend.repositories.interaction;
 
-import com.fecamp19.backend.models.classroom.Remark;
+import com.fecamp19.backend.models.interaction.Remark;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
