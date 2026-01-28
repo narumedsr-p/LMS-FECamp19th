@@ -16,7 +16,9 @@ import org.hibernate.annotations.OnDeleteAction;
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "feedback_id"))
 public class Feedback extends BaseEntity {
+    @Column(nullable = false)
     private String title;
+
     private String description;
 
     @ManyToOne(optional = true)

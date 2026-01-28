@@ -1,6 +1,5 @@
 package com.fecamp19.backend.models.interaction;
 
-import com.fecamp19.backend.enums.ENGINEERDEPARTMENT;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.BaseEntity;
 import com.fecamp19.backend.models.classroom.Classroom;
@@ -9,6 +8,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+
+import java.util.List;
 
 @Entity
 @Table(name = "board")
@@ -19,16 +20,17 @@ import org.hibernate.annotations.OnDeleteAction;
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "board_id"))
 public class Board extends BaseEntity {
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private SUBJECT subject;
 
-    @Enumerated(EnumType.STRING)
-    private ENGINEERDEPARTMENT topic;
+    @Column(nullable = false)
+    private String topic;
 
     private String description;
 
     @ManyToOne
-    @JoinColumn(name = "classroom_id")
+    @JoinColumn(name = "classroom_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Classroom classroom;
 
@@ -38,4 +40,11 @@ public class Board extends BaseEntity {
     @JoinColumn(name = "camper_id", nullable = true)
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Camper camper;
+
+    @OneToMany(
+        mappedBy = "board",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    private List<Conversation> conversations;
 }
