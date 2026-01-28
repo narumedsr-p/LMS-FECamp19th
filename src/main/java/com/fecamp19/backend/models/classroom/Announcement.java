@@ -41,10 +41,6 @@ public class Announcement extends BaseEntity {
     @Column(nullable = false)
     private String title;
 
-    @CreatedDate
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime announcedAt;
-
     @Column(columnDefinition = "TEXT")
     private String description;
 
