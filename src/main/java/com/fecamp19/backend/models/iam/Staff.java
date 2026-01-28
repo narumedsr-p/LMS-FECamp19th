@@ -19,7 +19,7 @@ import com.fecamp19.backend.models.interaction.RemarkVisitTime;
 @Table(name = "staff")
 @Getter
 @Setter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "user_id"))
@@ -67,10 +67,18 @@ public class Staff extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private ENGINEERDEPARTMENT engineerDepartment;
 
-    @Column(name = "health_info")
-    private String healthInfo;
+    @Column(name = "medicine")
+    private String medicine;
+
+    @Column(name = "medical_condition")
+    private String medicalCondition;
+
+    @Column(name = "drug_allergy")
+    private String drugAllergy;
 
     @Column(name = "food_info")
     private String foodInfo;
 
+    @Column(name = "shirt_size")
+    private String shirtSize;
 }

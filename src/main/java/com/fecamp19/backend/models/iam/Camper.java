@@ -19,7 +19,6 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -30,7 +29,7 @@ import lombok.Setter;
 @Table(name = "camper")
 @Getter
 @Setter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@NoArgsConstructor
 @AllArgsConstructor
 @Builder
 
@@ -85,15 +84,23 @@ public class Camper extends BaseEntity {
     @Column(name = "fe_year")
     private int fEYear;
 
-    @Column(name = "health_info")
-    private String healthInfo;
+    @Column(name = "medicine")
+    private String medicine;
+
+    @Column(name = "medical_condition")
+    private String medicalCondition;
+
+    @Column(name = "drug_allergy")
+    private String drugAllergy;
 
     @Column(name = "food_info")
     private String foodInfo;
 
+    @Column(name = "shirt_size")
+    private String shirtSize;
+
     @Column(name = "certificate")
     private String certificate;
-
 }
 
 
