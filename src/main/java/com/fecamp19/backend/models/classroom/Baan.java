@@ -37,4 +37,6 @@ public class Baan extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(columnDefinition = "TEXT")
+    private String scheduleUrl;
 }
