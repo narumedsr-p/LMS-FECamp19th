@@ -2,18 +2,32 @@ package com.fecamp19.backend.models.iam;
 
 import java.util.List;
 
-import com.fecamp19.backend.enums.ENGINEERDEPARTMENT;
-import com.fecamp19.backend.models.BaseEntity;
-import com.fecamp19.backend.models.classroom.Baan;
-
-import jakarta.persistence.*;
-import lombok.*;
-
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import com.fecamp19.backend.enums.ENGINEERDEPARTMENT;
+import com.fecamp19.backend.models.BaseEntity;
+import com.fecamp19.backend.models.classroom.Baan;
+import com.fecamp19.backend.models.classroom.ClassroomStaff;
 import com.fecamp19.backend.models.interaction.Remark;
 import com.fecamp19.backend.models.interaction.RemarkVisitTime;
+
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "staff")
@@ -41,6 +55,9 @@ public class Staff extends BaseEntity {
 
     @OneToMany(mappedBy = "staff")
     private List<RemarkVisitTime> remarkVisitTimes;
+
+    @OneToMany(mappedBy = "staff")
+    private List<ClassroomStaff> classroomStaffs;
 
     @Column(name = "name")
     private String name;
