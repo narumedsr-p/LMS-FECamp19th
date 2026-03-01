@@ -29,6 +29,16 @@ public class Material extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(nullable = false)
+    private String fileName;
+
+    @Column(nullable = false)
+    private String fileType;
+
+    @Column(nullable = false)
+    private int fileSize; // bytes
+
+    @Column(nullable = false)
     private String fileUrl;
 
     @ManyToOne
