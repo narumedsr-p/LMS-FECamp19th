@@ -2,7 +2,6 @@ package com.fecamp19.backend.services.classroom;
 
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.classroom.Material;
-import com.fecamp19.backend.repositories.classroom.ClassroomRepository;
 import com.fecamp19.backend.repositories.classroom.MaterialRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;

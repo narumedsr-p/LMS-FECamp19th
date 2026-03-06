@@ -1,6 +1,5 @@
 package com.fecamp19.backend.services.classroom;
 
-import com.fecamp19.backend.enums.PROFILETYPE;
 import com.fecamp19.backend.models.classroom.Baan;
 import com.fecamp19.backend.repositories.classroom.BaanRepository;
 import org.springframework.beans.factory.annotation.Autowired;
