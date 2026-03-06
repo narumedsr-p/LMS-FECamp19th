@@ -39,9 +39,9 @@ public class Announcement extends BaseEntity {
     private Classroom classroom;
     
     @Column(nullable = false)
-    private String title;
+    private String topic;
 
     @Column(columnDefinition = "TEXT")
-    private String description;
+    private String message;
 
 }
