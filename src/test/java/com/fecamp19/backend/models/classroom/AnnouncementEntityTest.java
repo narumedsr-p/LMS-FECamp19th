@@ -41,8 +41,8 @@ public class AnnouncementEntityTest {
     void shouldPersistAnnouncement(){
         Announcement announcement = Announcement.builder()
                 .classroom(classroom)
-                .title("announcement title")
-                .description("announcement description")
+                .topic("announcement topic")
+                .message("announcement message")
                 .build();
         entityManager.persistAndFlush(announcement);
         entityManager.clear();
@@ -52,12 +52,12 @@ public class AnnouncementEntityTest {
         assertThat(saved.getCreatedAt()).isNotNull();
         assertThat(saved.getUpdatedAt()).isNotNull();
         assertThat(saved.getClassroom().getId()).isEqualTo(classroom.getId());
-        assertThat(saved.getTitle()).isEqualTo(announcement.getTitle());
-        assertThat(saved.getDescription()).isEqualTo(announcement.getDescription());
+        assertThat(saved.getTopic()).isEqualTo(announcement.getTopic());
+        assertThat(saved.getMessage()).isEqualTo(announcement.getMessage());
 
         Announcement announcement2 = Announcement.builder()
                 .classroom(classroom)
-                .title("announcement2 title")
+                .topic("announcement2 topic")
                 .build();
         entityManager.persistAndFlush(announcement2);
         entityManager.clear();
@@ -67,8 +67,8 @@ public class AnnouncementEntityTest {
         assertThat(saved2.getCreatedAt()).isNotNull();
         assertThat(saved2.getUpdatedAt()).isNotNull();
         assertThat(saved2.getClassroom().getId()).isEqualTo(classroom.getId());
-        assertThat(saved2.getTitle()).isEqualTo(announcement2.getTitle());
-        assertThat(saved2.getDescription()).isNull();
+        assertThat(saved2.getTopic()).isEqualTo(announcement2.getTopic());
+        assertThat(saved2.getMessage()).isNull();
 
         Classroom savedClassroom = entityManager.find(Classroom.class, classroom.getId());
         assertThat(savedClassroom).isNotNull();
@@ -79,14 +79,14 @@ public class AnnouncementEntityTest {
     void shouldFailWhenRequiredIsNull(){
         assertThatThrownBy(() -> entityManager.persistAndFlush(
                 Announcement.builder()
-                        .title("announcement title")
-                        .description("announcement description")
+                        .topic("announcement topic")
+                        .message("announcement message")
                         .build()
         )).isInstanceOf(PersistenceException.class);
         assertThatThrownBy(() -> entityManager.persistAndFlush(
                 Announcement.builder()
                         .classroom(classroom)
-                        .description("announcement description")
+                        .message("announcement message")
                         .build()
         )).isInstanceOf(PersistenceException.class);
     }
