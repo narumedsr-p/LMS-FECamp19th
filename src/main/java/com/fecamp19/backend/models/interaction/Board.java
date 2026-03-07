@@ -30,6 +30,7 @@ public class Board extends BaseEntity {
     @Column(nullable = false)
     private String topic;
 
+    @Column(nullable = false)
     private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)

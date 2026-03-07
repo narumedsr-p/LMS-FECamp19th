@@ -1,5 +1,6 @@
 package com.fecamp19.backend.controllers.interactions;
 
+import com.fecamp19.backend.dtos.iam.UserPrincipal;
 import com.fecamp19.backend.dtos.interactions.request.CreateBoardRequestDTO;
 import com.fecamp19.backend.dtos.interactions.request.GetAllBoard_ConversationQueryDTO;
 import com.fecamp19.backend.dtos.interactions.request.UpdateBoardRequestDTO;
@@ -10,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -35,26 +37,32 @@ public class BoardController {
 
     @PostMapping("/api/board")
     public ResponseEntity<CRU_BoardResponseDTO> createBoard(
+            @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody CreateBoardRequestDTO body
             ) {
-        CRU_BoardResponseDTO result = boardService.createBoard(body);
+        Long user_id = principal.id();
+        CRU_BoardResponseDTO result = boardService.createBoard(user_id,body);
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 
     @PutMapping("/api/board/{boardId}")
     public ResponseEntity<CRU_BoardResponseDTO> updateBoard(
+            @AuthenticationPrincipal UserPrincipal principal,
             @Valid @PathVariable("boardId") Long boardId,
             @Valid @RequestBody UpdateBoardRequestDTO body
     ) {
-        CRU_BoardResponseDTO result = boardService.updateBoard(boardId,body);
+        Long user_id = principal.id();
+        CRU_BoardResponseDTO result = boardService.updateBoard(boardId,user_id,body);
         return ResponseEntity.status(HttpStatus.OK).body(result);
     }
 
     @DeleteMapping("/api/board/{boardId}")
     public ResponseEntity<Void> deleteBoard(
+            @AuthenticationPrincipal UserPrincipal principal,
             @Valid @PathVariable("boardId") Long boardId
     ) {
-        boardService.deleteBoard(boardId);
+        Long user_id = principal.id();
+        boardService.deleteBoard(boardId,user_id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

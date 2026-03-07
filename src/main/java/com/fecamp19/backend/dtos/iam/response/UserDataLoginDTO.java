@@ -1,4 +1,4 @@
-package com.fecamp19.backend.dtos.response.iam;
+package com.fecamp19.backend.dtos.iam.response;
 
 import java.util.List;
 

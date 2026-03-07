@@ -79,7 +79,7 @@ public class BoardEntityTest {
         assertThat(saved.getSubject()).isEqualByComparingTo(SUBJECT.CHEMISTRY);
         assertThat(saved.getTopic()).isEqualTo("topic 123");
         assertThat(saved.getDescription()).isEqualTo("description 123");
-        assertThat(saved.isResolved()).isEqualTo(false);
+        assertThat(saved.getResolved()).isEqualTo(false);
         assertThat(saved.getCamper().getId()).isEqualTo(camper.getId());
 
         Board board2 = Board.builder()
@@ -97,7 +97,7 @@ public class BoardEntityTest {
         assertThat(saved2.getSubject()).isEqualByComparingTo(SUBJECT.TPAT3);
         assertThat(saved2.getTopic()).isEqualTo("topic 456");
         assertThat(saved2.getDescription()).isNull();
-        assertThat(saved2.isResolved()).isEqualTo(false);
+        assertThat(saved2.getResolved()).isEqualTo(false);
         assertThat(saved2.getCamper()).isNull();
 
         entityManager.clear();

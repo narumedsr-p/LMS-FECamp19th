@@ -1,11 +1,10 @@
 package com.fecamp19.backend.controllers.iam;
 
-import com.fecamp19.backend.dtos.request.iam.LoginRequestDTO;
-import com.fecamp19.backend.dtos.response.iam.LoginResponseDTO;
-import com.fecamp19.backend.dtos.response.iam.UserDataLoginDTO;
+import com.fecamp19.backend.dtos.iam.request.LoginRequestDTO;
+import com.fecamp19.backend.dtos.iam.response.LoginResponseDTO;
+import com.fecamp19.backend.dtos.iam.response.UserDataLoginDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

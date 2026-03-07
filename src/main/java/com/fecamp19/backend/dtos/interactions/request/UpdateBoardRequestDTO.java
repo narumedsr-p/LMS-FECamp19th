@@ -8,5 +8,5 @@ public record UpdateBoardRequestDTO(
         String topic,
         @Pattern(regexp = ".*\\S.*", message = "Description cannot be blank")
         String description,
-        boolean resolved
+        Boolean resolved
 ) {}
