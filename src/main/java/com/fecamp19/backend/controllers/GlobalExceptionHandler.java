@@ -22,15 +22,18 @@ public class GlobalExceptionHandler {
       "username": "must not be blank"
     } */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String,String>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
-        Map<String,String> errors = new HashMap<>();
-
+    public ResponseEntity<Map<String,Object>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
+        Map<String,String> fieldErrors = new HashMap<>();
         ex.getBindingResult().getAllErrors().forEach((error) -> {
             String fieldName = ((FieldError) error).getField();
             String errorMessage = error.getDefaultMessage();
-            errors.put(fieldName, errorMessage);
+            fieldErrors.put(fieldName, errorMessage);
         });
-        return ResponseEntity.badRequest().body(errors);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("status", "error");
+        body.put("message", fieldErrors);
+        return ResponseEntity.badRequest().body(body);
     }
 
     /* Database Violation
@@ -51,9 +54,10 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String,String>> handleResponseStatusException(ResponseStatusException ex) {
-        Map<String,String> errors = new HashMap<>();
-        errors.put("message", ex.getReason());
-        return ResponseEntity.status(ex.getStatusCode()).body(errors);
+        Map<String,String> body = new HashMap<>();
+        body.put("status", "error");
+        body.put("message", ex.getReason());
+        return ResponseEntity.status(ex.getStatusCode()).body(body);
     }
 
     // Authentication Fail
