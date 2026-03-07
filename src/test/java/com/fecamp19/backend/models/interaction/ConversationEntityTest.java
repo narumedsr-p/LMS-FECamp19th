@@ -52,7 +52,6 @@ public class ConversationEntityTest {
         board = Board.builder()
                 .subject(SUBJECT.CHEMISTRY)
                 .topic("topic 123")
-                .classroom(classroom)
                 .resolved(false)
                 .build();
         entityManager.persist(board);
