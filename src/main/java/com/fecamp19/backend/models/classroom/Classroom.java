@@ -48,9 +48,6 @@ public class Classroom extends BaseEntity {
     private Baan baan;
 
     @OneToMany(mappedBy = "classroom")
-    private List<Board> boards;
-
-    @OneToMany(mappedBy = "classroom")
     private List<Feedback> feedbacks;
 
     @OneToMany(mappedBy = "classroom")

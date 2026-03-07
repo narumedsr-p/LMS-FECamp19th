@@ -3,9 +3,12 @@ package com.fecamp19.backend.models.interaction;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.BaseEntity;
 import com.fecamp19.backend.models.classroom.Classroom;
+import com.fecamp19.backend.models.classroom.Material;
 import com.fecamp19.backend.models.iam.Camper;
+import com.fecamp19.backend.models.iam.User;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -29,10 +32,10 @@ public class Board extends BaseEntity {
 
     private String description;
 
-    @ManyToOne
-    @JoinColumn(name = "classroom_id", nullable = false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
-    private Classroom classroom;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
+    @JoinColumn(name = "creator_id")
+    private User creator;
 
     private boolean resolved;
 
@@ -40,6 +43,12 @@ public class Board extends BaseEntity {
     @JoinColumn(name = "camper_id", nullable = true)
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Camper camper;
+
+    @OneToMany(mappedBy = "board")
+    private List<Material> materials;
+
+    @Formula("(SELECT COUNT(*) FROM conversation c WHERE c.board_id = board_id)")
+    private int interactionCount;
 
     @OneToMany(
         mappedBy = "board",
