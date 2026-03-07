@@ -37,7 +37,7 @@ public class Board extends BaseEntity {
     @JoinColumn(name = "creator_id")
     private User creator;
 
-    private boolean resolved;
+    private Boolean resolved;
 
     @ManyToOne
     @JoinColumn(name = "camper_id", nullable = true)
@@ -48,7 +48,7 @@ public class Board extends BaseEntity {
     private List<Material> materials;
 
     @Formula("(SELECT COUNT(*) FROM conversation c WHERE c.board_id = board_id)")
-    private int interactionCount;
+    private Integer interactionCount;
 
     @OneToMany(
         mappedBy = "board",

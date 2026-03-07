@@ -1,35 +1,60 @@
 package com.fecamp19.backend.controllers.interactions;
 
-import com.fecamp19.backend.dtos.interactions.request.GetAllBoard_InteractionQueryDTO;
+import com.fecamp19.backend.dtos.interactions.request.CreateBoardRequestDTO;
+import com.fecamp19.backend.dtos.interactions.request.GetAllBoard_ConversationQueryDTO;
+import com.fecamp19.backend.dtos.interactions.request.UpdateBoardRequestDTO;
 import com.fecamp19.backend.dtos.interactions.response.CRU_BoardResponseDTO;
 import com.fecamp19.backend.dtos.interactions.response.GetAllBoardResponseDTO;
 import com.fecamp19.backend.services.interactions.BoardService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.annotation.*;
 
-@RestControllerAdvice
+@RestController
 public class BoardController {
     @Autowired
     private BoardService boardService;
 
     @GetMapping("/api/board")
     public ResponseEntity<GetAllBoardResponseDTO> getAllBoard(
-            @Valid GetAllBoard_InteractionQueryDTO params
+            @Valid GetAllBoard_ConversationQueryDTO params
             ) {
         GetAllBoardResponseDTO pagedResult = boardService.getAllBoardByQuery(params);
-        return ResponseEntity.ok(pagedResult);
+        return ResponseEntity.status(HttpStatus.OK).body(pagedResult);
     }
 
     @GetMapping("/api/board/{boardId}")
     public ResponseEntity<CRU_BoardResponseDTO> getBoardById(
-            @Valid @PathVariable("boardId") Integer boardId
+            @Valid @PathVariable("boardId") Long boardId
     ) {
         CRU_BoardResponseDTO result = boardService.getSpecificBoard(boardId);
-        return ResponseEntity.ok(result);
+        return ResponseEntity.status(HttpStatus.OK).body(result);
+    }
+
+    @PostMapping("/api/board")
+    public ResponseEntity<CRU_BoardResponseDTO> createBoard(
+            @Valid @RequestBody CreateBoardRequestDTO body
+            ) {
+        CRU_BoardResponseDTO result = boardService.createBoard(body);
+        return ResponseEntity.status(HttpStatus.CREATED).body(result);
+    }
+
+    @PutMapping("/api/board/{boardId}")
+    public ResponseEntity<CRU_BoardResponseDTO> updateBoard(
+            @Valid @PathVariable("boardId") Long boardId,
+            @Valid @RequestBody UpdateBoardRequestDTO body
+    ) {
+        CRU_BoardResponseDTO result = boardService.updateBoard(boardId,body);
+        return ResponseEntity.status(HttpStatus.OK).body(result);
+    }
+
+    @DeleteMapping("/api/board/{boardId}")
+    public ResponseEntity<Void> deleteBoard(
+            @Valid @PathVariable("boardId") Long boardId
+    ) {
+        boardService.deleteBoard(boardId);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

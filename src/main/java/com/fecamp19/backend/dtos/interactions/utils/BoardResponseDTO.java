@@ -5,11 +5,12 @@ import jakarta.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
 
 public record BoardResponseDTO (
-        long boardId,
+        Long boardId,
         String subject,
+        String topic,
         String description,
         boolean resolved,
-        long creator_id,
-        LocalDateTime createdAt,
-        LocalDateTime updatedAt
+        Long creator_id,
+        String createdAt,
+        String  updatedAt
 ) {}

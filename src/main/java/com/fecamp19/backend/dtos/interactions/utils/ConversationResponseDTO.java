@@ -4,11 +4,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record ConversationResponseDTO(
-        long conversationId,
+        Long conversationId,
         String message,
         List<AuthorDTO> author,
-        LocalDateTime createdAt,
-        LocalDateTime updatedAt
+        String createdAt,
+        String updatedAt
 ) {
     public record AuthorDTO(
            String displayName,

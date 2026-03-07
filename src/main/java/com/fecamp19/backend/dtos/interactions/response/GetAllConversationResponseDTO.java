@@ -5,7 +5,7 @@ import com.fecamp19.backend.dtos.interactions.utils.MetaDTO;
 
 import java.util.List;
 
-public record GetAllInteractionResponseDTO (
+public record GetAllConversationResponseDTO(
      String status,
      List<ConversationResponseDTO> data,
      MetaDTO meta

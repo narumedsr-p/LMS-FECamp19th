@@ -6,5 +6,5 @@ import java.util.List;
 
 public record CRU_BoardResponseDTO(
         String status,
-        List<BoardResponseDTO> data
+        BoardResponseDTO data
 ) {}
