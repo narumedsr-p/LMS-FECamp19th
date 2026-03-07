@@ -44,6 +44,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String,String>> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
         Map<String,String> errors = new HashMap<>();
+        errors.put("status", "error");
         errors.put("message", ex.getMessage());
         return ResponseEntity.badRequest().body(errors);
     }
