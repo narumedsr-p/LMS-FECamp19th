@@ -6,11 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class TeacherResponse {
-    private String name;
-    private ENGINEERDEPARTMENT engineerDepartment;
-}
+public record TeacherResponse (
+    String name,
+    ENGINEERDEPARTMENT engineerDepartment
+) {}

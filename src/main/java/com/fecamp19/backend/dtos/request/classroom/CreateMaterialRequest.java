@@ -11,21 +11,17 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class CreateMaterialRequest {
+public record CreateMaterialRequest (
     @NotBlank
-    private String fileName;
+    String fileName,
 
     @NotBlank
-    private String title;
-    private String description;
+    String title,
+    String description,
 
     @NotNull
-    private MultipartFile file;
+    MultipartFile file,
 
     @NotEmpty
-    private List<String> baanIds;
-}
+    List<String> baanIds
+) {}

@@ -8,11 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class DeleteAnnouncementRequest {
+public record DeleteAnnouncementRequest (
     @NotEmpty
-    private List<String> announcementIds;
-}
+    List<String> announcementIds
+) {}

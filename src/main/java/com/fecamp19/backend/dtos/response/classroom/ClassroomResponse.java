@@ -8,13 +8,9 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class ClassroomResponse {
-    private String classId;
-    private String baanId;
-    private SUBJECT subject;
-    private List<TeacherResponse> staffs;
-}
+public record ClassroomResponse (
+    String classId,
+    String baanId,
+    SUBJECT subject,
+    List<TeacherResponse> staffs
+) {}

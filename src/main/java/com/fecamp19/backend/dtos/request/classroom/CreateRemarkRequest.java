@@ -6,11 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class CreateRemarkRequest {
+public record CreateRemarkRequest (
     @NotBlank
-    private String note;
-}
+    String note
+) {}
