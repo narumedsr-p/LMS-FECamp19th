@@ -40,11 +40,6 @@ public class Board extends BaseEntity {
 
     private Boolean resolved;
 
-    @ManyToOne
-    @JoinColumn(name = "camper_id", nullable = true)
-    @OnDelete(action = OnDeleteAction.SET_NULL)
-    private Camper camper;
-
     @OneToMany(mappedBy = "board")
     private List<Material> materials;
 

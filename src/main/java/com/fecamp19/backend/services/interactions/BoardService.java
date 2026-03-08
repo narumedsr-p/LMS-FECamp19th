@@ -80,7 +80,7 @@ public class BoardService {
             return new GetAllBoardResponseDTO("success", data, meta);
         } catch (Exception e) {
             throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR, "An error occurred while fetching boards", e
+                    HttpStatus.INTERNAL_SERVER_ERROR, "An error occurred while fetching boards : " + e.getMessage()
             );
         }
     }

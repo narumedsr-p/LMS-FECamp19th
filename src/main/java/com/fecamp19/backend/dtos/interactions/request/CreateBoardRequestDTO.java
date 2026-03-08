@@ -2,9 +2,10 @@ package com.fecamp19.backend.dtos.interactions.request;
 
 import com.fecamp19.backend.enums.SUBJECT;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public record CreateBoardRequestDTO(
-        @NotBlank(message = "Subject is required")
+        @NotNull(message = "Subject is required")
         SUBJECT subject,
 
         @NotBlank(message = "Topic is required")

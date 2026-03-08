@@ -67,7 +67,6 @@ public class BoardEntityTest {
                 .topic("topic 123")
                 .description("description 123")
                 .resolved(false)
-                .camper(camper)
                 .build();
         entityManager.persistAndFlush(board);
         entityManager.clear();
@@ -80,7 +79,6 @@ public class BoardEntityTest {
         assertThat(saved.getTopic()).isEqualTo("topic 123");
         assertThat(saved.getDescription()).isEqualTo("description 123");
         assertThat(saved.getResolved()).isEqualTo(false);
-        assertThat(saved.getCamper().getId()).isEqualTo(camper.getId());
 
         Board board2 = Board.builder()
                 .subject(SUBJECT.TPAT3)
@@ -98,7 +96,6 @@ public class BoardEntityTest {
         assertThat(saved2.getTopic()).isEqualTo("topic 456");
         assertThat(saved2.getDescription()).isNull();
         assertThat(saved2.getResolved()).isEqualTo(false);
-        assertThat(saved2.getCamper()).isNull();
 
         entityManager.clear();
         Classroom savedClassroom = entityManager.find(Classroom.class, classroom.getId());
@@ -113,7 +110,6 @@ public class BoardEntityTest {
                             .topic("topic 456")
                             .description("description 456")
                             .resolved(false)
-                            .camper(camper)
                             .build()
             );
         }).isInstanceOf(PersistenceException.class);
@@ -123,7 +119,6 @@ public class BoardEntityTest {
                             .subject(SUBJECT.CHEMISTRY)
                             .description("description 456")
                             .resolved(false)
-                            .camper(camper)
                             .build()
             );
         }).isInstanceOf(PersistenceException.class);
@@ -134,7 +129,6 @@ public class BoardEntityTest {
                             .topic("topic 456")
                             .description("description 456")
                             .resolved(false)
-                            .camper(camper)
                             .build()
             );
         }).isInstanceOf(PersistenceException.class);
