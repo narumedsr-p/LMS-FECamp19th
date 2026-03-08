@@ -7,8 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.fecamp19.backend.dtos.response.classroom.BaanResponse;
-import com.fecamp19.backend.dtos.response.classroom.ClassroomResponse;
-import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.classroom.Baan;
 import com.fecamp19.backend.repositories.classroom.BaanRepository;
 
@@ -24,21 +22,13 @@ public class BaanService {
     public Baan findBaanByUserId(Long userId){
         return new Baan();
     }
-    
+
     public List<BaanResponse> getBaansForCurrentUser(Long baanId, String sortByOrder) {
         return new ArrayList<BaanResponse>();
     }
 
-    public List<ClassroomResponse> getClassroomsByBaanId(Long baanId, String subject, String sortByOrder) {
-        return new ArrayList<ClassroomResponse>();
-    }
-
-    public ClassroomResponse createNewClassroom(Long baanId, SUBJECT subject) {
-        return new ClassroomResponse();
-    }
-
     // helper func
-    private BaanResponse mapToResponse(Baan baan) {
+    private BaanResponse mapToBaanResponse(Baan baan) {
         return BaanResponse.builder()
                 .baanId(baan.getId())
                 .title(baan.getTitle())
