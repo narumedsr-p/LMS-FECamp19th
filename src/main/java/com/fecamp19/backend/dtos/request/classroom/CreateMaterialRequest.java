@@ -27,5 +27,5 @@ public class CreateMaterialRequest {
     private MultipartFile file;
 
     @NotEmpty
-    private List<String> baanIds;
+    private List<Long> baanIds;
 }

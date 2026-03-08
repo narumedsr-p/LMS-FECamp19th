@@ -12,8 +12,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class MaterialResponse {
-    private String materialId;
-    private String classId;
+    private Long materialId;
+    private Long classId;
     private String title;
     private String description;
     private String fileName;

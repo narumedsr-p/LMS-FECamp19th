@@ -13,10 +13,10 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class AnnouncementResponse {
-    private String announcementId;
-    private String baanId;
+    private Long announcementId;
+    private Long baanId;
     private String baan;
-    private String classId;
+    private Long classId;
     private SUBJECT subject;
     private String topic;
     private String message;

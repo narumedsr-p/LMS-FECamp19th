@@ -14,5 +14,5 @@ import java.util.List;
 @Builder
 public class DeleteAnnouncementRequest {
     @NotEmpty
-    private List<String> announcementIds;
+    private List<Long> announcementIds;
 }

@@ -19,5 +19,5 @@ public class CreateAnnouncementRequest {
     private String description;
 
     @NotEmpty
-    private List<String> baanIds;
+    private List<Long> baanIds;
 }
