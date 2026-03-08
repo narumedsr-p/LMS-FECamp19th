@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class BaanResponse {
-    private String baanId;
+    private Long baanId;
     private String title;
     private String description;
     private String scheduleUrl;

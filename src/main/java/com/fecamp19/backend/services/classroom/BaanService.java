@@ -25,22 +25,22 @@ public class BaanService {
         return new Baan();
     }
     
-    public List<BaanResponse> getBaansForCurrentUser(String baanId, String sortByOrder) {
+    public List<BaanResponse> getBaansForCurrentUser(Long baanId, String sortByOrder) {
         return new ArrayList<BaanResponse>();
     }
 
-    public List<ClassroomResponse> getClassroomsByBaanId(String baanId, String subject, String sortByOrder) {
+    public List<ClassroomResponse> getClassroomsByBaanId(Long baanId, String subject, String sortByOrder) {
         return new ArrayList<ClassroomResponse>();
     }
 
-    public List<ClassroomResponse> createNewClassroom(String baanId, CreateClassroomRequest classroomRequest) {
+    public List<ClassroomResponse> createNewClassroom(Long baanId, CreateClassroomRequest classroomRequest) {
         return new ArrayList<ClassroomResponse>();
     }
 
-    // helper func (still have pb)
+    // helper func
     private BaanResponse mapToResponse(Baan baan) {
         return BaanResponse.builder()
-                // .baanId(baan.getId()) // Long id from BaseEntity but string baanId in BaanResponse 
+                .baanId(baan.getId())
                 .title(baan.getTitle())
                 .description(baan.getDescription())
                 .scheduleUrl(baan.getScheduleUrl())

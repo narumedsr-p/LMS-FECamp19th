@@ -36,7 +36,7 @@ public class BaanController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<BaanResponse>>> getBaans(
-        @RequestParam(required = false) String baanId,
+        @RequestParam(required = false) Long baanId,
         @RequestParam(defaultValue = "asc") String sortByOrder) {
         
         // This service handles getting all baans for staff and specific baan for camper
@@ -49,7 +49,7 @@ public class BaanController {
     // GET /api/v1/baans/{baanId}/classrooms
     @GetMapping("/{baanId}/classrooms")
     public ResponseEntity<ApiResponse<List<ClassroomResponse>>> getClassroomsByBaan(
-        @PathVariable String baanId,
+        @PathVariable Long baanId,
         @RequestParam(required = false) String subject,
         @RequestParam(defaultValue = "asc") String sortByOrder) {
         
@@ -63,7 +63,7 @@ public class BaanController {
     // POST /api/v1/baans/{baanId}/classrooms
     @PostMapping("/{baanId}/classrooms")
     public ResponseEntity<ApiResponse<Object>> createClassroom(
-        @PathVariable String baanId,
+        @PathVariable Long baanId,
         @RequestBody CreateClassroomRequest classroomRequest) { 
     
         // This service handles creating classroom for that baanId
