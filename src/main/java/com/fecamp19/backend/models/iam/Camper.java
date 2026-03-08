@@ -82,7 +82,7 @@ public class Camper extends BaseEntity {
     private String idLine;
 
     @Column(name = "fe_year")
-    private int fEYear;
+    private Integer fEYear;
 
     @Column(name = "medicine")
     private String medicine;

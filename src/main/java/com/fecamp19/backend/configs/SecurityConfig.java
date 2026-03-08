@@ -15,6 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.session.jdbc.config.annotation.web.http.EnableJdbcHttpSession;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -25,6 +26,7 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity // Enabled Middleware
 @EnableMethodSecurity // for @PreAuthorize
+@EnableJdbcHttpSession
 // Cors Filter -> Session Filter -> Auth Filter -> Authorization Filter
 public class SecurityConfig {
     @Bean
@@ -41,7 +43,7 @@ public class SecurityConfig {
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .cors(Customizer.withDefaults()) // look at CorsConfigurationSource
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login","/api/csrf").permitAll() // Allow login and get csrf token
+                        .requestMatchers("/api/login","/api/csrf").permitAll() // Allow login and get csrf token
                         // Example /api/admin need role ADMIN in session
                         // .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated() // Otherwise need Login
@@ -76,6 +78,5 @@ public class SecurityConfig {
     // Don't forget to use passwordEncoder.encode(rawPassword)
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-}
+        return org.springframework.security.crypto.password.NoOpPasswordEncoder.getInstance();
+    }}

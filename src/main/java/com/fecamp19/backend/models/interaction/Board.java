@@ -30,6 +30,7 @@ public class Board extends BaseEntity {
     @Column(nullable = false)
     private String topic;
 
+    @Column(nullable = false)
     private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -37,18 +38,13 @@ public class Board extends BaseEntity {
     @JoinColumn(name = "creator_id")
     private User creator;
 
-    private boolean resolved;
-
-    @ManyToOne
-    @JoinColumn(name = "camper_id", nullable = true)
-    @OnDelete(action = OnDeleteAction.SET_NULL)
-    private Camper camper;
+    private Boolean resolved;
 
     @OneToMany(mappedBy = "board")
     private List<Material> materials;
 
     @Formula("(SELECT COUNT(*) FROM conversation c WHERE c.board_id = board_id)")
-    private int interactionCount;
+    private Integer interactionCount;
 
     @OneToMany(
         mappedBy = "board",

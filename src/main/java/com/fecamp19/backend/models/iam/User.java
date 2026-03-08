@@ -14,6 +14,7 @@ import org.hibernate.annotations.Formula;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -37,7 +38,7 @@ public class User extends BaseEntity {
     @OneToMany(mappedBy = "user",
             cascade = CascadeType.ALL,
             orphanRemoval = true)
-    private List<UserRole> roles;
+    private Set<UserRole> roles;
 
     @Column(name = "username")
     private String username;

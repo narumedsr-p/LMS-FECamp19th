@@ -78,7 +78,7 @@ public class Staff extends BaseEntity {
     private String idLine;
 
     @Column(name = "fE_year")
-    private int fEYear;
+    private Integer fEYear;
 
     @Column(name = "engineer_department")
     @Enumerated(EnumType.STRING)

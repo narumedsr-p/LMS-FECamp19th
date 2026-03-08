@@ -1,10 +1,13 @@
 package com.fecamp19.backend.services.iam;
 
+import com.fecamp19.backend.dtos.iam.UserPrincipal;
 import com.fecamp19.backend.models.iam.Permission;
 import com.fecamp19.backend.models.iam.Role;
 import com.fecamp19.backend.models.iam.User;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.NotNull;
+import org.jspecify.annotations.NullMarked;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -23,6 +26,7 @@ public class CustomDetailsService implements UserDetailsService {
     // AuthenticationProvider call -> SecurityContextHolder check @PreAuthorize
     @Override
     @Transactional // Lazy Loading
+    @NullMarked
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
@@ -45,9 +49,10 @@ public class CustomDetailsService implements UserDetailsService {
             });
         });
 
-        return new org.springframework.security.core.userdetails.User(
+        return new UserPrincipal(
+                user.getId(),
                 user.getUsername(),
-                user.getPassword(), // hash password
+                user.getPassword(), // Hash Password
                 authorities
         );
     }

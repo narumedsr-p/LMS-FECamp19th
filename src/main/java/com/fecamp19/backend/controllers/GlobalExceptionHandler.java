@@ -9,6 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -22,15 +23,28 @@ public class GlobalExceptionHandler {
       "username": "must not be blank"
     } */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String,String>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
-        Map<String,String> errors = new HashMap<>();
-
+    public ResponseEntity<Map<String,Object>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
+        Map<String,String> fieldErrors = new HashMap<>();
         ex.getBindingResult().getAllErrors().forEach((error) -> {
             String fieldName = ((FieldError) error).getField();
             String errorMessage = error.getDefaultMessage();
-            errors.put(fieldName, errorMessage);
+            fieldErrors.put(fieldName, errorMessage);
         });
-        return ResponseEntity.badRequest().body(errors);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("status", "error");
+        body.put("message", fieldErrors);
+        return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("status", "error");
+        body.put("message", "ENUM not match");
+        body.put("timestamp", java.time.Instant.now().toString());
+
+        return ResponseEntity.badRequest().body(body);
     }
 
     /* Database Violation
@@ -41,6 +55,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String,String>> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
         Map<String,String> errors = new HashMap<>();
+        errors.put("status", "error");
         errors.put("message", ex.getMessage());
         return ResponseEntity.badRequest().body(errors);
     }
@@ -51,20 +66,19 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String,String>> handleResponseStatusException(ResponseStatusException ex) {
-        Map<String,String> errors = new HashMap<>();
-        errors.put("message", ex.getReason());
-        return ResponseEntity.status(ex.getStatusCode()).body(errors);
+        Map<String,String> body = new HashMap<>();
+        body.put("status", "error");
+        body.put("message", ex.getReason());
+        return ResponseEntity.status(ex.getStatusCode()).body(body);
     }
 
     // Authentication Fail
     @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<Map<String, String>> handleAuthenticationException(AuthenticationException ex) {
-        Map<String, String> body = new HashMap<>();
-
+    public ResponseEntity<Map<String, Object>> handleAuthenticationException(AuthenticationException ex) {
+        Map<String, Object> body = new HashMap<>();
         body.put("status", "error");
-        body.put("message", "Wrong username or password");
+        body.put("message", ex.getMessage());
         body.put("timestamp", java.time.Instant.now().toString());
-
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
     }
 }
