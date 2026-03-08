@@ -67,7 +67,7 @@ public class BaanController {
         @RequestBody CreateClassroomRequest classroomRequest) { 
     
         // This service handles creating classroom for that baanId
-        Object newClassroom = baanService.createNewClassroom(baanId, classroomRequest);
+        ClassroomResponse newClassroom = baanService.createNewClassroom(baanId, classroomRequest.getSubject());
         
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", newClassroom));
     }

@@ -6,9 +6,9 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.fecamp19.backend.dtos.request.classroom.CreateClassroomRequest;
 import com.fecamp19.backend.dtos.response.classroom.BaanResponse;
 import com.fecamp19.backend.dtos.response.classroom.ClassroomResponse;
+import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.classroom.Baan;
 import com.fecamp19.backend.repositories.classroom.BaanRepository;
 
@@ -33,8 +33,8 @@ public class BaanService {
         return new ArrayList<ClassroomResponse>();
     }
 
-    public List<ClassroomResponse> createNewClassroom(Long baanId, CreateClassroomRequest classroomRequest) {
-        return new ArrayList<ClassroomResponse>();
+    public ClassroomResponse createNewClassroom(Long baanId, SUBJECT subject) {
+        return new ClassroomResponse();
     }
 
     // helper func
