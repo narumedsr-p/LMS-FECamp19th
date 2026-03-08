@@ -13,5 +13,7 @@ public record GetAllBoard_ConversationQueryDTO(
         @NotNull(message = "Limit is required")
         @Min(value = 1, message = "Page must be at least 1")
         @Max(value = 100, message = "Page cannot exceed 100")
-        Integer limit
+        Integer limit,
+
+        Boolean onlyMe
 ){}

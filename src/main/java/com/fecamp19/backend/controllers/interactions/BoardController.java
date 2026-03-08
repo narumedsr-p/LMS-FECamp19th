@@ -21,9 +21,11 @@ public class BoardController {
 
     @GetMapping("/api/board")
     public ResponseEntity<GetAllBoardResponseDTO> getAllBoard(
+            @AuthenticationPrincipal UserPrincipal principal,
             @Valid GetAllBoard_ConversationQueryDTO params
             ) {
-        GetAllBoardResponseDTO pagedResult = boardService.getAllBoardByQuery(params);
+        Long user_id = principal.id();
+        GetAllBoardResponseDTO pagedResult = boardService.getAllBoardByQuery(user_id,params);
         return ResponseEntity.status(HttpStatus.OK).body(pagedResult);
     }
 

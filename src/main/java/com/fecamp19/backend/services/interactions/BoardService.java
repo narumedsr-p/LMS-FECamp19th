@@ -6,14 +6,20 @@ import com.fecamp19.backend.dtos.interactions.request.UpdateBoardRequestDTO;
 import com.fecamp19.backend.dtos.interactions.response.CRU_BoardResponseDTO;
 import com.fecamp19.backend.dtos.interactions.response.GetAllBoardResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.BoardResponseDTO;
+import com.fecamp19.backend.dtos.interactions.utils.MetaDTO;
 import com.fecamp19.backend.models.iam.User;
 import com.fecamp19.backend.models.interaction.Board;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import com.fecamp19.backend.repositories.interaction.BoardRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.List;
 
 @Service
 public class BoardService {
@@ -29,14 +35,54 @@ public class BoardService {
                 board.getTopic(),
                 board.getDescription(),
                 board.getResolved(),
-                board.getCreator().getId(),
+                board.getCreator() != null ? board.getCreator().getId() : null,
                 board.getCreatedAt().toString(),
                 board.getUpdatedAt().toString()
         );
     }
 
-    public GetAllBoardResponseDTO getAllBoardByQuery(GetAllBoard_ConversationQueryDTO dto) {
-        return null;
+    private Page<Board> getAllBoards(int page, int size) {
+        Pageable pageable = PageRequest.of(page,size, Sort.Direction.DESC, "createdAt");
+        return  boardRepository.findAll(pageable);
+    }
+
+    private Page<Board> getAllBoardsOnlyMe(int page, int size, Long user_id) {
+        Pageable pageable = PageRequest.of(page,size, Sort.Direction.DESC, "createdAt");
+        return  boardRepository.findByCreatorId(user_id,pageable);
+    }
+
+    public GetAllBoardResponseDTO getAllBoardByQuery(Long user_id,GetAllBoard_ConversationQueryDTO dto) {
+        try {
+            Page<Board> boardPage;
+            if (dto.onlyMe() == null || !dto.onlyMe()) {
+                boardPage = getAllBoards(dto.page()-1,dto.limit());
+            } else {
+                boardPage = getAllBoardsOnlyMe(dto.page()-1,dto.limit(),user_id);
+            }
+            MetaDTO meta = new MetaDTO(
+                    (int) boardPage.getTotalElements(), // totalItems
+                    boardPage.getSize(),                // limit (k)
+                    boardPage.getTotalPages(),          // totalPages
+                    boardPage.getNumber() + 1           // currentPage
+            );
+            List<BoardResponseDTO> data = boardPage.getContent().stream()
+                    .map(board -> new BoardResponseDTO(
+                            board.getId(),
+                            board.getSubject().toString(),
+                            board.getTopic(),
+                            board.getDescription(),
+                            board.getResolved(),
+                            board.getCreator() != null ? board.getCreator().getId() : null,
+                            board.getCreatedAt().toString(),
+                            board.getUpdatedAt().toString()
+                    ))
+                    .toList();
+            return new GetAllBoardResponseDTO("success", data, meta);
+        } catch (Exception e) {
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR, "An error occurred while fetching boards", e
+            );
+        }
     }
 
     public CRU_BoardResponseDTO getSpecificBoard(Long boardId) {

@@ -63,13 +63,11 @@ public class GlobalExceptionHandler {
 
     // Authentication Fail
     @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<Map<String, String>> handleAuthenticationException(AuthenticationException ex) {
-        Map<String, String> body = new HashMap<>();
-
+    public ResponseEntity<Map<String, Object>> handleAuthenticationException(AuthenticationException ex) {
+        Map<String, Object> body = new HashMap<>();
         body.put("status", "error");
-        body.put("message", "Wrong username or password");
+        body.put("message", ex.getMessage());
         body.put("timestamp", java.time.Instant.now().toString());
-
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
     }
 }

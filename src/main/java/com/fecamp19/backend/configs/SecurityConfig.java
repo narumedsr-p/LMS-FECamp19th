@@ -43,7 +43,7 @@ public class SecurityConfig {
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .cors(Customizer.withDefaults()) // look at CorsConfigurationSource
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login","/api/csrf").permitAll() // Allow login and get csrf token
+                        .requestMatchers("/api/login","/api/csrf").permitAll() // Allow login and get csrf token
                         // Example /api/admin need role ADMIN in session
                         // .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated() // Otherwise need Login
@@ -78,6 +78,5 @@ public class SecurityConfig {
     // Don't forget to use passwordEncoder.encode(rawPassword)
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-}
+        return org.springframework.security.crypto.password.NoOpPasswordEncoder.getInstance();
+    }}
