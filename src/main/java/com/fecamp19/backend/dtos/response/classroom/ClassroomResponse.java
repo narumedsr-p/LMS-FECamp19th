@@ -13,8 +13,8 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class ClassroomResponse {
-    private String classId;
-    private String baanId;
+    private Long classId;
+    private Long baanId;
     private SUBJECT subject;
     private List<TeacherResponse> staffs;
 }

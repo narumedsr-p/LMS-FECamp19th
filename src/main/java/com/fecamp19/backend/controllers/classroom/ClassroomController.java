@@ -1,15 +1,23 @@
 package com.fecamp19.backend.controllers.classroom;
 
-import org.springframework.http.HttpStatusCode;
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fecamp19.backend.dtos.request.classroom.CreateClassroomRequest;
+import com.fecamp19.backend.dtos.request.classroom.CreateTeacherRequest;
 import com.fecamp19.backend.dtos.response.ApiResponse;
 import com.fecamp19.backend.dtos.response.classroom.ClassroomResponse;
+import com.fecamp19.backend.dtos.response.classroom.TeacherResponse;
 import com.fecamp19.backend.services.classroom.ClassroomService;
 
 import lombok.RequiredArgsConstructor;
@@ -17,7 +25,7 @@ import lombok.RequiredArgsConstructor;
 
 
 @RestController
-@RequestMapping("api/v1/classrooms")
+@RequestMapping("api/v1")
 @RequiredArgsConstructor
 public class ClassroomController {
     
@@ -25,7 +33,7 @@ public class ClassroomController {
 
     // 2.2 Get classroom by ID
     // GET /api/v1/classrooms/:classId
-    @GetMapping("/{classId}")
+    @GetMapping("/classrooms/{classId}")
     public ResponseEntity<ApiResponse<ClassroomResponse>> findClassroomById(
         @PathVariable Long classId) {
         
@@ -33,5 +41,61 @@ public class ClassroomController {
         return ResponseEntity.ok(new ApiResponse<>("success", classroomResponse));
     }
     
+    // 2.3. Get classrooms by BaanID
+    // GET /api/v1/baans/{baanId}/classrooms
+    @GetMapping("/baans/{baanId}/classrooms")
+    public ResponseEntity<ApiResponse<List<ClassroomResponse>>> getClassroomsByBaan(
+        @PathVariable Long baanId,
+        @RequestParam(defaultValue = "asc") String sortByOrder
+    ) {
+        // The service handles finding classrooms associated with this Baan ID
+        List<ClassroomResponse> classrooms = classroomService.findClassroomByBaanId(baanId, sortByOrder);
+        return ResponseEntity.ok(new ApiResponse<>("success", classrooms));
+    }
+
+    // 2.4 Create classroom for specific Baan
+    // POST /api/v1/baans/{baanId}/classrooms
+    @PostMapping("/baans/{baanId}/classrooms")
+    public ResponseEntity<ApiResponse<Object>> createClassroom(
+        @PathVariable Long baanId,
+        @RequestBody CreateClassroomRequest classroomRequest) { 
     
+        // This service handles creating classroom for that baanId
+        ClassroomResponse newClassroom = classroomService.createClassroom(baanId, classroomRequest.getSubject());
+        
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", newClassroom));
+    }
+
+    // 2.5. Add staff to classroom teachers
+    // POST /api/v1/classrooms/:classId/staffs
+    @PostMapping("/classrooms/{classId}/staffs")
+    public ResponseEntity<ApiResponse<TeacherResponse>> addStaff(
+        @PathVariable Long classId,
+        @RequestBody CreateTeacherRequest createTeacherRequest
+    ) {
+        
+        TeacherResponse teacherResponse = classroomService.createTeacher(classId, createTeacherRequest.getStaffId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", teacherResponse));
+    }
+
+    // 2.6 Remove staff from classroom teachers
+    // DELETE /api/v1/classrooms/:classId/staffs/:staffId
+    @DeleteMapping("/classrooms/{classId}/staffs/{staffId}")
+    public ResponseEntity<Void> removeStaff(
+        @PathVariable Long classId,
+        @PathVariable Long staffId
+    ) {
+        classroomService.deleteTeacher(classId, staffId);
+        return ResponseEntity.noContent().build(); // 204 No content
+    }
+
+    // 2.7 Delete classroom
+    // DELETE /api/v1/classrooms/:classId
+    @DeleteMapping("/classrooms/{classId}")
+    public ResponseEntity<Void> deleteClassroom(
+        @PathVariable Long classId
+    ) {
+        classroomService.deleteClassroom(classId);
+        return ResponseEntity.noContent().build(); // 204 No content
+    }
 }

@@ -12,5 +12,5 @@ import lombok.NoArgsConstructor;
 @Builder
 public class CreateTeacherRequest {
     @NotBlank
-    private String staffId;
+    private Long staffId;
 }
