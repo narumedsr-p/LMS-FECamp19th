@@ -6,7 +6,7 @@ import java.util.List;
 public record ConversationResponseDTO(
         Long conversationId,
         String message,
-        List<AuthorDTO> author,
+        AuthorDTO author,
         String createdAt,
         String updatedAt
 ) {

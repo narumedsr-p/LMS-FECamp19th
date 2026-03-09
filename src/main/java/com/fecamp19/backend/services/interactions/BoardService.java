@@ -66,16 +66,7 @@ public class BoardService {
                     boardPage.getNumber() + 1           // currentPage
             );
             List<BoardResponseDTO> data = boardPage.getContent().stream()
-                    .map(board -> new BoardResponseDTO(
-                            board.getId(),
-                            board.getSubject().toString(),
-                            board.getTopic(),
-                            board.getDescription(),
-                            board.getResolved(),
-                            board.getCreator() != null ? board.getCreator().getId() : null,
-                            board.getCreatedAt().toString(),
-                            board.getUpdatedAt().toString()
-                    ))
+                    .map(this::convertBoardToDTO)
                     .toList();
             return new GetAllBoardResponseDTO("success", data, meta);
         } catch (Exception e) {
@@ -114,8 +105,8 @@ public class BoardService {
         board.setTopic(dto.topic() != null ? dto.topic() : board.getTopic());
         board.setDescription(dto.description() != null ? dto.description() : board.getDescription());
         board.setResolved(dto.resolved() != null ? dto.resolved() : board.getResolved());
-        boardRepository.save(board);
-        return new CRU_BoardResponseDTO("success", convertBoardToDTO(board));
+        Board updatedBoard = boardRepository.save(board);
+        return new CRU_BoardResponseDTO("success", convertBoardToDTO(updatedBoard));
     }
 
     public void deleteBoard(Long boardId, Long userId) {
@@ -123,7 +114,8 @@ public class BoardService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Board not found"));
         if (!board.getCreator().getId().equals(userId)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Board isn't owned by this user");
+        } else {
+            boardRepository.delete(board);
         }
-        boardRepository.delete(board);
     }
 }
