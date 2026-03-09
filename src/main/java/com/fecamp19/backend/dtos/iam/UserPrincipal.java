@@ -1,4 +1,4 @@
-package com.fecamp19.backend.dtos.request.iam;
+package com.fecamp19.backend.dtos.iam;
 
 import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.GrantedAuthority;

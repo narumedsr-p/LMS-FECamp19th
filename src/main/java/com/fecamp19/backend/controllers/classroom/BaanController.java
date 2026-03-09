@@ -3,7 +3,7 @@ package com.fecamp19.backend.controllers.classroom;
 import java.util.List;
 
 import com.fecamp19.backend.dtos.classroom.ClassroomDtoMapper;
-import com.fecamp19.backend.dtos.request.iam.UserPrincipal;
+import com.fecamp19.backend.dtos.iam.UserPrincipal;
 import com.fecamp19.backend.models.classroom.Baan;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
