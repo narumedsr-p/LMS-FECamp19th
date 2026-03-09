@@ -4,7 +4,6 @@ import com.fecamp19.backend.dtos.request.classroom.CreateMaterialRequest;
 import com.fecamp19.backend.dtos.response.ApiResponse;
 import com.fecamp19.backend.dtos.response.classroom.MaterialResponse;
 import com.fecamp19.backend.enums.SUBJECT;
-import com.fecamp19.backend.models.classroom.Material;
 import com.fecamp19.backend.services.classroom.MaterialService;
 
 import java.util.List;
@@ -62,7 +61,7 @@ public class MaterialController {
         @RequestPart("file") MultipartFile file,
         @RequestPart("data") CreateMaterialRequest request
     ) {
-        List<MaterialResponse> data = materialService.createMaterial(subject, file, request.getBaanIds());
+        List<MaterialResponse> data = materialService.createMaterial(subject, file, request.baanIds());
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", data));
     }
     

@@ -9,15 +9,11 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class CreateAnnouncementRequest {
+public record CreateAnnouncementRequest (
     @NotBlank
-    private String title;
-    private String description;
+    String title,
+    String description,
 
     @NotEmpty
-    private List<Long> baanIds;
-}
+    List<Long> baanIds
+) {}

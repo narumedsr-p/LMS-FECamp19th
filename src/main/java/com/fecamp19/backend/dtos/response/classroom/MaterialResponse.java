@@ -7,19 +7,15 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class MaterialResponse {
-    private Long materialId;
-    private Long classId;
-    private String title;
-    private String description;
-    private String fileName;
-    private String fileType;
-    private int fileSize;
-    private String fileUrl;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-}
+public record MaterialResponse (
+    Long materialId,
+    Long classId,
+    String title,
+    String description,
+    String fileName,
+    String fileType,
+    int fileSize,
+    String fileUrl,
+    LocalDateTime createdAt,
+    LocalDateTime updatedAt
+) {}

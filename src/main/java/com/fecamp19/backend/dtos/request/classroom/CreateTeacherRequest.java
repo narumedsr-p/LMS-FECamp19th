@@ -6,11 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class CreateTeacherRequest {
+public record CreateTeacherRequest (
     @NotBlank
-    private Long staffId;
-}
+    Long staffId
+) {}

@@ -42,6 +42,7 @@ public class AnnouncementController {
     ) {
         Page<AnnouncementResponse> response = announcementService.findAnnouncement(baan, subject, page - 1, limit, "createAt", sortByOrder);
         return ResponseEntity.ok(ApiResponse.<List<AnnouncementResponse>>builder()
+            .status("success")
             .data(response.getContent())
             .meta(Map.of(
                 "totalItems", response.getTotalElements(), 
@@ -70,7 +71,7 @@ public class AnnouncementController {
     public ResponseEntity<Void> deleteAnnouncements(
         @RequestBody DeleteAnnouncementRequest request
     ) {
-        announcementService.deleteAnnouncements(request.getAnnouncementIds());
+        announcementService.deleteAnnouncements(request.announcementIds());
         return ResponseEntity.noContent().build(); // 204 no content
     }
 }

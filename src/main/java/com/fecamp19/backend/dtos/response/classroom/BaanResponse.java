@@ -5,13 +5,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class BaanResponse {
-    private Long baanId;
-    private String title;
-    private String description;
-    private String scheduleUrl;
-}
+public record BaanResponse (
+    Long baanId,
+    String title,
+    String description,
+    String scheduleUrl
+) {}

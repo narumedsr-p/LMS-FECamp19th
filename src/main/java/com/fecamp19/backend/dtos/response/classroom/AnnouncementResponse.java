@@ -8,18 +8,14 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class AnnouncementResponse {
-    private Long announcementId;
-    private Long baanId;
-    private String baan;
-    private Long classId;
-    private SUBJECT subject;
-    private String topic;
-    private String message;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-}
+public record AnnouncementResponse (
+    Long announcementId,
+    Long baanId,
+    String baan,
+    Long classId,
+    SUBJECT subject,
+    String topic,
+    String message,
+    LocalDateTime createdAt,
+    LocalDateTime updatedAt
+) {}

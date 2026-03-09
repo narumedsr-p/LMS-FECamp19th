@@ -7,11 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class CreateClassroomRequest {
+public record CreateClassroomRequest (
     @NotNull
-    private SUBJECT subject;
-}
+    SUBJECT subject
+) {}

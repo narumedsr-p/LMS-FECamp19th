@@ -61,7 +61,7 @@ public class ClassroomController {
         @RequestBody CreateClassroomRequest classroomRequest) { 
     
         // This service handles creating classroom for that baanId
-        ClassroomResponse newClassroom = classroomService.createClassroom(baanId, classroomRequest.getSubject());
+        ClassroomResponse newClassroom = classroomService.createClassroom(baanId, classroomRequest.subject());
         
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", newClassroom));
     }
@@ -74,7 +74,7 @@ public class ClassroomController {
         @RequestBody CreateTeacherRequest createTeacherRequest
     ) {
         
-        TeacherResponse teacherResponse = classroomService.createTeacher(classId, createTeacherRequest.getStaffId());
+        TeacherResponse teacherResponse = classroomService.createTeacher(classId, createTeacherRequest.staffId());
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", teacherResponse));
     }
 
