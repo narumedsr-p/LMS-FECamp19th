@@ -1,5 +1,7 @@
 package com.fecamp19.backend.models.classroom;
 
+import com.fecamp19.backend.models.interaction.Board;
+import com.fecamp19.backend.models.interaction.Conversation;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -42,7 +44,17 @@ public class Material extends BaseEntity {
     private String fileUrl;
 
     @ManyToOne
-    @JoinColumn(name = "class_id", nullable = false)
+    @JoinColumn(name = "class_id")
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Classroom classroom;
+
+    @ManyToOne
+    @JoinColumn(name = "board_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private Board board;
+
+    @ManyToOne
+    @JoinColumn(name = "conversation_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private Conversation conversation;
 }

@@ -21,7 +21,7 @@ public class Feedback extends BaseEntity {
 
     private String description;
 
-    @ManyToOne(optional = true)
+    @ManyToOne()
     @JoinColumn(name = "class_id", nullable = true)
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Classroom classroom;

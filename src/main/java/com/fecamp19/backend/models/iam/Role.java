@@ -2,15 +2,15 @@ package com.fecamp19.backend.models.iam;
 
 import com.fecamp19.backend.models.BaseEntity;
 
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "role")
@@ -25,4 +25,9 @@ public class Role extends BaseEntity {
     @Column(name = "role_name")
     private String roleName;
 
+    @OneToMany(
+            mappedBy = "role",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    private Set<RolePermission> rolePermissions;
 }

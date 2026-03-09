@@ -66,9 +66,7 @@ public class BoardEntityTest {
                 .subject(SUBJECT.CHEMISTRY)
                 .topic("topic 123")
                 .description("description 123")
-                .classroom(classroom)
                 .resolved(false)
-                .camper(camper)
                 .build();
         entityManager.persistAndFlush(board);
         entityManager.clear();
@@ -80,14 +78,11 @@ public class BoardEntityTest {
         assertThat(saved.getSubject()).isEqualByComparingTo(SUBJECT.CHEMISTRY);
         assertThat(saved.getTopic()).isEqualTo("topic 123");
         assertThat(saved.getDescription()).isEqualTo("description 123");
-        assertThat(saved.getClassroom().getId()).isEqualTo(classroom.getId());
-        assertThat(saved.isResolved()).isEqualTo(false);
-        assertThat(saved.getCamper().getId()).isEqualTo(camper.getId());
+        assertThat(saved.getResolved()).isEqualTo(false);
 
         Board board2 = Board.builder()
                 .subject(SUBJECT.TPAT3)
                 .topic("topic 456")
-                .classroom(classroom)
                 .resolved(false)
                 .build();
         entityManager.persistAndFlush(board2);
@@ -100,14 +95,11 @@ public class BoardEntityTest {
         assertThat(saved2.getSubject()).isEqualByComparingTo(SUBJECT.TPAT3);
         assertThat(saved2.getTopic()).isEqualTo("topic 456");
         assertThat(saved2.getDescription()).isNull();
-        assertThat(saved2.getClassroom().getId()).isEqualTo(classroom.getId());
-        assertThat(saved2.isResolved()).isEqualTo(false);
-        assertThat(saved2.getCamper()).isNull();
+        assertThat(saved2.getResolved()).isEqualTo(false);
 
         entityManager.clear();
         Classroom savedClassroom = entityManager.find(Classroom.class, classroom.getId());
         assertThat(savedClassroom).isNotNull();
-        assertThat(savedClassroom.getBoards()).hasSize(2);
     }
 
     @Test
@@ -117,9 +109,7 @@ public class BoardEntityTest {
                     Board.builder()
                             .topic("topic 456")
                             .description("description 456")
-                            .classroom(classroom)
                             .resolved(false)
-                            .camper(camper)
                             .build()
             );
         }).isInstanceOf(PersistenceException.class);
@@ -128,9 +118,7 @@ public class BoardEntityTest {
                     Board.builder()
                             .subject(SUBJECT.CHEMISTRY)
                             .description("description 456")
-                            .classroom(classroom)
                             .resolved(false)
-                            .camper(camper)
                             .build()
             );
         }).isInstanceOf(PersistenceException.class);
@@ -141,7 +129,6 @@ public class BoardEntityTest {
                             .topic("topic 456")
                             .description("description 456")
                             .resolved(false)
-                            .camper(camper)
                             .build()
             );
         }).isInstanceOf(PersistenceException.class);

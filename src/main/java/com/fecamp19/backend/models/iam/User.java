@@ -3,18 +3,18 @@ package com.fecamp19.backend.models.iam;
 import com.fecamp19.backend.enums.PROFILETYPE;
 import com.fecamp19.backend.models.BaseEntity;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
+import com.fecamp19.backend.models.interaction.Board;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -35,6 +35,11 @@ public class User extends BaseEntity {
             orphanRemoval = true)
     private Camper camper;
 
+    @OneToMany(mappedBy = "user",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    private Set<UserRole> roles;
+
     @Column(name = "username")
     private String username;
 
@@ -44,5 +49,8 @@ public class User extends BaseEntity {
     @Column(name = "profile_type")
     @Enumerated(EnumType.STRING)
     private PROFILETYPE profileType;
+
+    @OneToMany(mappedBy = "creator", cascade = CascadeType.ALL)
+    private List<Board> boards;
 
 }

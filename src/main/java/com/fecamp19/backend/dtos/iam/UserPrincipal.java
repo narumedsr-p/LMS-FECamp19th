@@ -1,4 +1,4 @@
-package com.fecamp19.backend.dtos.iam;
+package com.fecamp19.backend.dtos.iam; // หรือ package ที่คุณสะดวก
 
 import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.GrantedAuthority;
