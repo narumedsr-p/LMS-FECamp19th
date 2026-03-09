@@ -6,7 +6,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.fecamp19.backend.dtos.response.classroom.BaanResponse;
 import com.fecamp19.backend.models.classroom.Baan;
 import com.fecamp19.backend.repositories.classroom.BaanRepository;
 
@@ -23,17 +22,7 @@ public class BaanService {
         return new Baan();
     }
 
-    public List<BaanResponse> getBaansForCurrentUser(Long baanId, String sortByOrder) {
-        return new ArrayList<BaanResponse>();
-    }
-
-    // helper func
-    private BaanResponse mapToBaanResponse(Baan baan) {
-        return BaanResponse.builder()
-                .baanId(baan.getId())
-                .title(baan.getTitle())
-                .description(baan.getDescription())
-                .scheduleUrl(baan.getScheduleUrl())
-                .build();
+    public List<Baan> getBaansForCurrentUser(Long baanId, Long userId, String sortByOrder) {
+        return new ArrayList<Baan>();
     }
 }

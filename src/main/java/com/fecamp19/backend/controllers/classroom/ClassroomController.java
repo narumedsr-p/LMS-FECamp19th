@@ -2,6 +2,9 @@ package com.fecamp19.backend.controllers.classroom;
 
 import java.util.List;
 
+import com.fecamp19.backend.dtos.classroom.ClassroomDtoMapper;
+import com.fecamp19.backend.models.classroom.Classroom;
+import com.fecamp19.backend.models.iam.Staff;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -13,11 +16,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fecamp19.backend.dtos.request.classroom.CreateClassroomRequest;
-import com.fecamp19.backend.dtos.request.classroom.CreateTeacherRequest;
+import com.fecamp19.backend.dtos.classroom.request.CreateClassroomRequest;
+import com.fecamp19.backend.dtos.classroom.request.CreateTeacherRequest;
 import com.fecamp19.backend.dtos.response.ApiResponse;
-import com.fecamp19.backend.dtos.response.classroom.ClassroomResponse;
-import com.fecamp19.backend.dtos.response.classroom.TeacherResponse;
+import com.fecamp19.backend.dtos.classroom.response.ClassroomResponse;
+import com.fecamp19.backend.dtos.classroom.response.TeacherResponse;
 import com.fecamp19.backend.services.classroom.ClassroomService;
 
 import lombok.RequiredArgsConstructor;
@@ -37,8 +40,8 @@ public class ClassroomController {
     public ResponseEntity<ApiResponse<ClassroomResponse>> findClassroomById(
         @PathVariable Long classId) {
         
-        ClassroomResponse classroomResponse = classroomService.findClassroomById(classId);
-        return ResponseEntity.ok(new ApiResponse<>("success", classroomResponse));
+        Classroom classroom = classroomService.findClassroomById(classId);
+        return ResponseEntity.ok(new ApiResponse<>("success", ClassroomDtoMapper.toClassroomResponse(classroom)));
     }
     
     // 2.3. Get classrooms by BaanID
@@ -49,8 +52,8 @@ public class ClassroomController {
         @RequestParam(defaultValue = "asc") String sortByOrder
     ) {
         // The service handles finding classrooms associated with this Baan ID
-        List<ClassroomResponse> classrooms = classroomService.findClassroomByBaanId(baanId, sortByOrder);
-        return ResponseEntity.ok(new ApiResponse<>("success", classrooms));
+        List<Classroom> classrooms = classroomService.findClassroomByBaanId(baanId, sortByOrder);
+        return ResponseEntity.ok(new ApiResponse<>("success", ClassroomDtoMapper.toClassroomResponseList(classrooms)));
     }
 
     // 2.4 Create classroom for specific Baan
@@ -61,9 +64,9 @@ public class ClassroomController {
         @RequestBody CreateClassroomRequest classroomRequest) { 
     
         // This service handles creating classroom for that baanId
-        ClassroomResponse newClassroom = classroomService.createClassroom(baanId, classroomRequest.subject());
+        Classroom newClassroom = classroomService.createClassroom(baanId, classroomRequest.subject());
         
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", newClassroom));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDtoMapper.toClassroomResponse(newClassroom)));
     }
 
     // 2.5. Add staff to classroom teachers
@@ -74,8 +77,8 @@ public class ClassroomController {
         @RequestBody CreateTeacherRequest createTeacherRequest
     ) {
         
-        TeacherResponse teacherResponse = classroomService.createTeacher(classId, createTeacherRequest.staffId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", teacherResponse));
+        Staff staff = classroomService.createTeacher(classId, createTeacherRequest.staffId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDtoMapper.toTeacherResponse(staff)));
     }
 
     // 2.6 Remove staff from classroom teachers

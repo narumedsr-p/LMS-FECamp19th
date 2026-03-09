@@ -3,6 +3,8 @@ package com.fecamp19.backend.controllers.classroom;
 import java.util.List;
 import java.util.Map;
 
+import com.fecamp19.backend.dtos.classroom.ClassroomDtoMapper;
+import com.fecamp19.backend.models.classroom.Announcement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -16,10 +18,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fecamp19.backend.dtos.request.classroom.CreateAnnouncementRequest;
-import com.fecamp19.backend.dtos.request.classroom.DeleteAnnouncementRequest;
+import com.fecamp19.backend.dtos.classroom.request.CreateAnnouncementRequest;
+import com.fecamp19.backend.dtos.classroom.request.DeleteAnnouncementRequest;
 import com.fecamp19.backend.dtos.response.ApiResponse;
-import com.fecamp19.backend.dtos.response.classroom.AnnouncementResponse;
+import com.fecamp19.backend.dtos.classroom.response.AnnouncementResponse;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.services.classroom.AnnouncementService;
 
@@ -40,15 +42,15 @@ public class AnnouncementController {
         @RequestParam(defaultValue = "1") int page,
         @RequestParam(defaultValue = "10") int limit
     ) {
-        Page<AnnouncementResponse> response = announcementService.findAnnouncement(baan, subject, page - 1, limit, "createAt", sortByOrder);
+        Page<Announcement> announcementPage = announcementService.findAnnouncement(baan, subject, page - 1, limit, "createAt", sortByOrder);
         return ResponseEntity.ok(ApiResponse.<List<AnnouncementResponse>>builder()
             .status("success")
-            .data(response.getContent())
+            .data(ClassroomDtoMapper.toAnnouncementResponseList(announcementPage.getContent()))
             .meta(Map.of(
-                "totalItems", response.getTotalElements(), 
-                "limit", response.getSize(),
-                "totalPages", response.getTotalPages(),
-                "currentPage", response.getNumber()
+                "totalItems", announcementPage.getTotalElements(),
+                "limit", announcementPage.getSize(),
+                "totalPages", announcementPage.getTotalPages(),
+                "currentPage", announcementPage.getNumber()
             ))
             .build()
         );
@@ -61,8 +63,10 @@ public class AnnouncementController {
             @PathVariable SUBJECT subject,
             @RequestBody CreateAnnouncementRequest request) {
 
-        List<AnnouncementResponse> data = announcementService.createAnnouncements(subject, request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", data));
+        List<Announcement> announcements = request.baanIds().stream().map(baanid ->
+            announcementService.createAnnouncement(subject, baanid, request.topic(), request.message())
+        ).toList();
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDtoMapper.toAnnouncementResponseList(announcements)));
     }
 
     // 2.13. Delete Announcement(s)
@@ -71,7 +75,9 @@ public class AnnouncementController {
     public ResponseEntity<Void> deleteAnnouncements(
         @RequestBody DeleteAnnouncementRequest request
     ) {
-        announcementService.deleteAnnouncements(request.announcementIds());
+        for(Long id : request.announcementIds()){
+            announcementService.deleteAnnouncement(id);
+        }
         return ResponseEntity.noContent().build(); // 204 no content
     }
 }

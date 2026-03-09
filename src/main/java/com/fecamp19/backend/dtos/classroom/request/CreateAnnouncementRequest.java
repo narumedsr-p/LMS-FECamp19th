@@ -1,18 +1,14 @@
-package com.fecamp19.backend.dtos.request.classroom;
+package com.fecamp19.backend.dtos.classroom.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 public record CreateAnnouncementRequest (
     @NotBlank
-    String title,
-    String description,
+    String topic,
+    String message,
 
     @NotEmpty
     List<Long> baanIds
