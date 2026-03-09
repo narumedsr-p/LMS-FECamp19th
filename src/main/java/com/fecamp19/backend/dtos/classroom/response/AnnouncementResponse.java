@@ -1,10 +1,6 @@
-package com.fecamp19.backend.dtos.response.classroom;
+package com.fecamp19.backend.dtos.classroom.response;
 
 import com.fecamp19.backend.enums.SUBJECT;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 

@@ -2,11 +2,11 @@ package com.fecamp19.backend.services.classroom;
 
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.classroom.Material;
-import com.fecamp19.backend.repositories.classroom.ClassroomRepository;
 import com.fecamp19.backend.repositories.classroom.MaterialRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +23,7 @@ public class MaterialService {
         return materialRepository.findByClassroomId(classId, pageable);
     }
 
-    public List<Material> createMaterial(SUBJECT subject, List<Long> baanIds){
+    public List<Material> createMaterial(SUBJECT subject, MultipartFile file, List<Long> baanIds){
         // 1 file, multiple materials
         return new ArrayList<>();
     }
