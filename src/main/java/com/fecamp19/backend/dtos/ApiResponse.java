@@ -1,11 +1,8 @@
-package com.fecamp19.backend.dtos.response;
+package com.fecamp19.backend.dtos;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)

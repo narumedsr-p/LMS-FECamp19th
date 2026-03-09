@@ -2,7 +2,7 @@ package com.fecamp19.backend.controllers.classroom;
 
 import com.fecamp19.backend.dtos.classroom.ClassroomDtoMapper;
 import com.fecamp19.backend.dtos.classroom.request.CreateMaterialRequest;
-import com.fecamp19.backend.dtos.response.ApiResponse;
+import com.fecamp19.backend.dtos.ApiResponse;
 import com.fecamp19.backend.dtos.classroom.response.MaterialResponse;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.classroom.Material;

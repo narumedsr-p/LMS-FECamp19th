@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fecamp19.backend.dtos.response.ApiResponse;
+import com.fecamp19.backend.dtos.ApiResponse;
 import com.fecamp19.backend.dtos.classroom.response.BaanResponse;
 import com.fecamp19.backend.services.classroom.BaanService;
 

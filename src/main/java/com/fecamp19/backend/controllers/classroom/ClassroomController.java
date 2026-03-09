@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fecamp19.backend.dtos.classroom.request.CreateClassroomRequest;
 import com.fecamp19.backend.dtos.classroom.request.CreateTeacherRequest;
-import com.fecamp19.backend.dtos.response.ApiResponse;
+import com.fecamp19.backend.dtos.ApiResponse;
 import com.fecamp19.backend.dtos.classroom.response.ClassroomResponse;
 import com.fecamp19.backend.dtos.classroom.response.TeacherResponse;
 import com.fecamp19.backend.services.classroom.ClassroomService;

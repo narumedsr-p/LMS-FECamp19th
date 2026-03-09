@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fecamp19.backend.dtos.classroom.request.CreateAnnouncementRequest;
 import com.fecamp19.backend.dtos.classroom.request.DeleteAnnouncementRequest;
-import com.fecamp19.backend.dtos.response.ApiResponse;
+import com.fecamp19.backend.dtos.ApiResponse;
 import com.fecamp19.backend.dtos.classroom.response.AnnouncementResponse;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.services.classroom.AnnouncementService;
