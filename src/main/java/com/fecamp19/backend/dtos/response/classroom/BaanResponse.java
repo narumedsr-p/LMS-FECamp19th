@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 public record BaanResponse (
-    String baanId,
+    Long baanId,
     String title,
     String description,
     String scheduleUrl

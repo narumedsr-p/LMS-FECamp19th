@@ -9,10 +9,10 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 public record AnnouncementResponse (
-    String announcementId,
-    String baanId,
+    Long announcementId,
+    Long baanId,
     String baan,
-    String classId,
+    Long classId,
     SUBJECT subject,
     String topic,
     String message,

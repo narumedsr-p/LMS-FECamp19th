@@ -15,5 +15,5 @@ public record CreateAnnouncementRequest (
     String description,
 
     @NotEmpty
-    List<String> baanIds
+    List<Long> baanIds
 ) {}

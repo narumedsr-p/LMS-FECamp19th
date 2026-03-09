@@ -23,5 +23,5 @@ public record CreateMaterialRequest (
     MultipartFile file,
 
     @NotEmpty
-    List<String> baanIds
+    List<Long> baanIds
 ) {}

@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 public record ClassroomResponse (
-    String classId,
-    String baanId,
+    Long classId,
+    Long baanId,
     SUBJECT subject,
     List<TeacherResponse> staffs
 ) {}

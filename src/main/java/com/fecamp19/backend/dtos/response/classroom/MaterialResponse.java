@@ -8,8 +8,8 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 public record MaterialResponse (
-    String materialId,
-    String classId,
+    Long materialId,
+    Long classId,
     String title,
     String description,
     String fileName,

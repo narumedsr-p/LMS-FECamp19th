@@ -8,5 +8,5 @@ import lombok.NoArgsConstructor;
 
 public record CreateTeacherRequest (
     @NotBlank
-    String staffId
+    Long staffId
 ) {}
