@@ -5,5 +5,5 @@ public record RemarkResponseDTO (
     Long staffId,
     Long camperId,
     String note,
-    String createAt
+    String createdAt
 ) {}
