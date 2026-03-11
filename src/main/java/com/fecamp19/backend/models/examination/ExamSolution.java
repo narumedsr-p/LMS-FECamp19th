@@ -31,8 +31,8 @@ public class ExamSolution extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private QType qtype;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // @Id
+    // @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer question_number;
 
     private String exams;
