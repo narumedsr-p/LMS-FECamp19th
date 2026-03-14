@@ -63,8 +63,8 @@ public class AnnouncementController {
             @PathVariable SUBJECT subject,
             @RequestBody CreateAnnouncementRequest request) {
 
-        List<Announcement> announcements = request.baanIds().stream().map(baanid ->
-            announcementService.createAnnouncement(subject, baanid, request.topic(), request.message())
+        List<Announcement> announcements = request.baanIds().stream().map(baanId ->
+            announcementService.createAnnouncement(subject, baanId, request.topic(), request.message())
         ).toList();
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDtoMapper.toAnnouncementResponseList(announcements)));
     }
