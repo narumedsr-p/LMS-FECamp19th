@@ -7,4 +7,5 @@ import com.fecamp19.backend.models.iam.Camper;
 
 @Repository
 public interface CamperRepository extends JpaRepository<Camper, Long> {
+    boolean existsByIdLine(String idLine);
 }

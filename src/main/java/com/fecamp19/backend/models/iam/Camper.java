@@ -81,9 +81,6 @@ public class Camper extends BaseEntity {
     @Column(name = "id_line")
     private String idLine;
 
-    @Column(name = "fe_year")
-    private Integer fEYear;
-
     @Column(name = "medicine")
     private String medicine;
 
