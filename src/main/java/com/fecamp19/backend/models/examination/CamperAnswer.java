@@ -3,20 +3,25 @@ package com.fecamp19.backend.models.examination;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import com.fecamp19.backend.enums.QType;
+import com.fecamp19.backend.enums.SUBJECT;
+import com.fecamp19.backend.enums.TESTTYPE;
 import com.fecamp19.backend.models.BaseEntity;
+import com.fecamp19.backend.models.iam.Camper;
+
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.*;
-
-import lombok.*;
-
-import com.fecamp19.backend.models.iam.Camper;
-import com.fecamp19.backend.enums.TESTTYPE;
-import com.fecamp19.backend.enums.SUBJECT;
-import com.fecamp19.backend.enums.QType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "camper_answer")
@@ -34,16 +39,14 @@ public class CamperAnswer extends BaseEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Camper camper;
 
-    // @Id
-    // @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer question_number;
+    private Integer questionNumber;
 
     @Enumerated(EnumType.STRING)
-    private TESTTYPE testtype;
+    private TESTTYPE testType;
 
     @Enumerated(EnumType.STRING)
     private SUBJECT subject;
 
     @Enumerated(EnumType.STRING)
-    private QType qtype;
+    private QType qType;
 }
