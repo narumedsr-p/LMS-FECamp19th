@@ -58,6 +58,9 @@ public class RemarkService {
         Staff staff = staffRepository.findById(userId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User does not have permission to access remarks."));
 
+        Camper camper = camperRepository.findById(camperId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid camper id."));
+
         // Set<UserRole> roles = user.getRoles();
         // boolean isNotForbidden = false;
         // for(UserRole userRole : roles) {

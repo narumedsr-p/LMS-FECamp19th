@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -58,7 +59,7 @@ public class RemarkController {
         return;
     }
 
-    @PostMapping("/api/v1/campers/{camperId}/remark-visit-time")
+    @PutMapping("/api/v1/campers/{camperId}/remark-visit-time")
     public ResponseEntity<UpsertRemarkVisitTimeResponseDTO> upsertRemarkVisitTime(
         @AuthenticationPrincipal UserPrincipal principal,
         @Valid @PathVariable("camperId") Long camperId
