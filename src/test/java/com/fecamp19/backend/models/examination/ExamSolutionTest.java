@@ -21,10 +21,10 @@ public class ExamSolutionTest {
     @Test
     void shouldPersistExamSolution() {
         ExamSolution solution = ExamSolution.builder()
-                .testtype(TESTTYPE.PRETEST)
+                .testType(TESTTYPE.PRETEST)
                 .subject(SUBJECT.CHEMISTRY)
-                .qtype(QType.SAQ)
-                .question_number(1)
+                .qType(QType.SAQ)
+                .questionNumber(1)
                 .exams("What is the chemical formula of water?")
                 .solutions("H2O")
                 .build();
@@ -35,10 +35,10 @@ public class ExamSolutionTest {
         ExamSolution saved = entityManager.find(ExamSolution.class, solution.getId());
 
         assertThat(saved).isNotNull();
-        assertThat(saved.getTesttype()).isEqualTo(TESTTYPE.PRETEST);
+        assertThat(saved.getTestType()).isEqualTo(TESTTYPE.PRETEST);
         assertThat(saved.getSubject()).isEqualTo(SUBJECT.CHEMISTRY);
-        assertThat(saved.getQtype()).isEqualTo(QType.SAQ);
-        assertThat(saved.getQuestion_number()).isEqualTo(1);
+        assertThat(saved.getQType()).isEqualTo(QType.SAQ);
+        assertThat(saved.getQuestionNumber()).isEqualTo(1);
         assertThat(saved.getSolutions()).isEqualTo("H2O");
     }
 

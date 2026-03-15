@@ -1,17 +1,21 @@
 package com.fecamp19.backend.models.examination;
 
+import com.fecamp19.backend.enums.QType;
+import com.fecamp19.backend.enums.SUBJECT;
+import com.fecamp19.backend.enums.TESTTYPE;
 import com.fecamp19.backend.models.BaseEntity;
+
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
-import jakarta.persistence.*;
-
-import lombok.*;
-
-import com.fecamp19.backend.enums.TESTTYPE;
-import com.fecamp19.backend.enums.SUBJECT;
-import com.fecamp19.backend.enums.QType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "exam_solution")
@@ -23,17 +27,17 @@ import com.fecamp19.backend.enums.QType;
 @AttributeOverride(name = "id", column = @Column(name = "solution_id"))
 public class ExamSolution extends BaseEntity {
     @Enumerated(EnumType.STRING)
-    private TESTTYPE testtype;
+    //testtype -> testType
+    private TESTTYPE testType;
 
     @Enumerated(EnumType.STRING)
     private SUBJECT subject;
 
     @Enumerated(EnumType.STRING)
-    private QType qtype;
 
-    // @Id
-    // @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer question_number;
+    private QType qType;
+    
+    private Integer questionNumber;
 
     private String exams;
 
