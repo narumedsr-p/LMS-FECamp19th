@@ -63,7 +63,7 @@ public class MaterialController {
         @RequestPart("file") MultipartFile file,
         @RequestPart("data") CreateMaterialRequest request
     ) {
-        List<Material> data = materialService.createMaterial(subject, file, request.baanIds());
+        List<Material> data = materialService.createClassroomMaterial(subject, file, request.baanIds(), request.title(), request.description(), request.fileName());
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDtoMapper.toMaterialResponseList(data)));
     }
     

@@ -43,6 +43,9 @@ public class Material extends BaseEntity {
     @Column(nullable = false)
     private String fileUrl;
 
+    @Column(nullable = false)
+    private String fileKey;
+
     @ManyToOne
     @JoinColumn(name = "class_id")
     @OnDelete(action = OnDeleteAction.CASCADE)

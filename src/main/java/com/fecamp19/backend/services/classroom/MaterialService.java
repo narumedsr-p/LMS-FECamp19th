@@ -3,8 +3,11 @@ package com.fecamp19.backend.services.classroom;
 import com.fecamp19.backend.enums.SUBJECT;
 
 import com.fecamp19.backend.exceptions.FileUploadException;
+import com.fecamp19.backend.models.classroom.Classroom;
 import com.fecamp19.backend.models.classroom.Material;
+import com.fecamp19.backend.repositories.classroom.ClassroomRepository;
 import com.fecamp19.backend.repositories.classroom.MaterialRepository;
+import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
@@ -13,21 +16,88 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectResponse;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class MaterialService {
     @Autowired
     private MaterialRepository materialRepository;
     @Autowired
+    private ClassroomRepository classroomRepository;
+    @Autowired
     private S3Client s3Client;
 
-    private final String materialsBucketName = "materials";
+    public static final String BUCKET_NAME = "fecamp19-bucket-materials";
+
+    public String uploadFile(MultipartFile file){
+        String key = System.currentTimeMillis() + "-" + file.getOriginalFilename();
+
+        PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+                .bucket(BUCKET_NAME)
+                .key(key)
+                .contentType(file.getContentType())
+                .build();
+
+        try {
+            s3Client.putObject(
+                    putObjectRequest,
+                    RequestBody.fromBytes(file.getBytes())
+            );
+        } catch (IOException e) {
+            throw new FileUploadException("Invalid file");
+        }
+
+        return key;
+    }
+
+    public void deleteFile(String key){
+        DeleteObjectRequest deleteObjectRequest = DeleteObjectRequest.builder()
+                        .bucket(BUCKET_NAME)
+                        .key(key)
+                        .build();
+        s3Client.deleteObject(deleteObjectRequest);
+    }
+
+    public String keyToUrl(String key){
+        return "https://" + BUCKET_NAME + ".s3.ap-southeast-2.amazonaws.com/" + key;
+    }
+
+    public List<Material> createClassroomMaterial(SUBJECT subject, MultipartFile file, List<Long> baanIds, String title, String description, String fileName){
+        // 1 file, multiple materials
+        String fileKey = uploadFile(file);
+
+        List<Material> materials = baanIds.stream().map(
+                (baanId) -> {
+                    Classroom classroom = classroomRepository.findByBaanIdAndSubject(baanId, subject)
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Classroom not found in Baan: " + baanId.toString()));
+                    return Material.builder()
+                            .classroom(classroom)
+                            .title(title)
+                            .description(description)
+                            .fileName(fileName)
+                            .fileType(FilenameUtils.getExtension(file.getOriginalFilename()))
+                            .fileSize((int)file.getSize())
+                            .fileUrl(keyToUrl(fileKey))
+                            .fileKey(fileKey)
+                            .build();
+                }).toList();
+
+        return materialRepository.saveAll(materials);
+    }
+
+    public void deleteMaterial(Long id){
+        Material material = findMaterialById(id);
+        deleteFile(material.getFileKey());
+        materialRepository.deleteById(id);
+    }
+
 
     public Material findMaterialById(Long id){
         return materialRepository.findById(id)
@@ -40,37 +110,5 @@ public class MaterialService {
                 : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, limit, sort);
         return materialRepository.findByClassroomId(classId, pageable);
-    }
-
-    public List<Material> createMaterial(SUBJECT subject, MultipartFile file, List<Long> baanIds){
-        // 1 file, multiple materials
-        String key = System.currentTimeMillis() + "-" + file.getOriginalFilename();
-
-        PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                .bucket(materialsBucketName)
-                .key(key)
-                .contentType(file.getContentType())
-                .build();
-
-        try {
-            PutObjectResponse response = s3Client.putObject(
-                    putObjectRequest,
-                    RequestBody.fromBytes(file.getBytes())
-            );
-        } catch (IOException e) {
-            throw new FileUploadException("asd");
-        }
-
-        String url = "https://" + materialsBucketName + ".s3.amazonaws.com/" + key;
-
-        // save material to db...
-
-        return new ArrayList<>();
-    }
-
-    public void deleteMaterial(Long id){
-        Material material = findMaterialById(id);
-
-        materialRepository.deleteById(id);
     }
 }
