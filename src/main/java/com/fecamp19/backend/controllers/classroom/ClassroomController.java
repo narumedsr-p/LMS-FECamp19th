@@ -7,6 +7,7 @@ import com.fecamp19.backend.models.classroom.Classroom;
 import com.fecamp19.backend.models.iam.Staff;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -58,6 +59,7 @@ public class ClassroomController {
 
     // 2.4 Create classroom for specific Baan
     // POST /api/v1/baans/{baanId}/classrooms
+    @PreAuthorize("hasAnyAuthority('CREATE_CLASSROOM', 'FULL_ACCESS')")
     @PostMapping("/baans/{baanId}/classrooms")
     public ResponseEntity<ApiResponse<Object>> createClassroom(
         @PathVariable Long baanId,
@@ -71,6 +73,7 @@ public class ClassroomController {
 
     // 2.5. Add staff to classroom teachers
     // POST /api/v1/classrooms/:classId/staffs
+    @PreAuthorize("hasAnyAuthority('ADD_STAFF', 'FULL_ACCESS')")
     @PostMapping("/classrooms/{classId}/staffs")
     public ResponseEntity<ApiResponse<TeacherResponse>> addStaff(
         @PathVariable Long classId,
@@ -83,6 +86,7 @@ public class ClassroomController {
 
     // 2.6 Remove staff from classroom teachers
     // DELETE /api/v1/classrooms/:classId/staffs/:staffId
+    @PreAuthorize("hasAnyAuthority('REMOVE_STAFF', 'FULL_ACCESS')")
     @DeleteMapping("/classrooms/{classId}/staffs/{staffId}")
     public ResponseEntity<Void> removeStaff(
         @PathVariable Long classId,
@@ -94,6 +98,7 @@ public class ClassroomController {
 
     // 2.7 Delete classroom
     // DELETE /api/v1/classrooms/:classId
+    @PreAuthorize("hasAuthority('FULL_ACCESS')")
     @DeleteMapping("/classrooms/{classId}")
     public ResponseEntity<Void> deleteClassroom(
         @PathVariable Long classId

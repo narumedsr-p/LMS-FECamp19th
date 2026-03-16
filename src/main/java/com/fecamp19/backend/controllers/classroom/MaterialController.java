@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -57,6 +58,7 @@ public class MaterialController {
 
     // 2.9. Create material for specific subject
     // POST /api/v1/subject/:SUBJECT/materials
+    @PreAuthorize("hasAnyAuthority('CREATE_MATERIAL', 'FULL_ACCESS')")
     @PostMapping(value = "/subject/{subject}/materials", consumes = {"multipart/form-data"})
     public ResponseEntity<ApiResponse<List<MaterialResponse>>> createMaterial(
         @RequestBody SUBJECT subject,
@@ -69,6 +71,7 @@ public class MaterialController {
     
     // 2.10. Delete material
     // DELETE /api/v1/materials/:materialId
+    @PreAuthorize("hasAnyAuthority('DELETE_MATERIAL', 'FULL_ACCESS')")
     @DeleteMapping("materials/{materialId}")
     public ResponseEntity<Void> deleteMaterial(
         @PathVariable Long materialId

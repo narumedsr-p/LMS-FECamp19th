@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -58,6 +59,7 @@ public class AnnouncementController {
     
     // 2.12. Create Announcements for specific subject
     // POST /api/v1/subject/:subject/announcements
+    @PreAuthorize("hasAnyAuthority('CREATE_ANNOUNCEMENT', 'FULL_ACCESS')")
     @PostMapping("/subject/{subject}/announcements")
     public ResponseEntity<ApiResponse<List<AnnouncementResponse>>> createAnnouncements(
             @PathVariable SUBJECT subject,
@@ -71,6 +73,7 @@ public class AnnouncementController {
 
     // 2.13. Delete Announcement(s)
     // DELETE /api/v1/announcements
+    @PreAuthorize("hasAnyAuthority('DELETE_ANNOUNCEMENT', 'FULL_ACCESS')")
     @DeleteMapping("/announcements")
     public ResponseEntity<Void> deleteAnnouncements(
         @RequestBody DeleteAnnouncementRequest request
