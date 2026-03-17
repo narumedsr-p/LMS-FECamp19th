@@ -2,7 +2,7 @@ package com.fecamp19.backend.controllers.classroom;
 
 import java.util.List;
 
-import com.fecamp19.backend.dtos.classroom.ClassroomDtoMapper;
+import com.fecamp19.backend.dtos.classroom.ClassroomDTOMapper;
 import com.fecamp19.backend.models.classroom.Classroom;
 import com.fecamp19.backend.models.iam.Staff;
 import org.springframework.http.HttpStatus;
@@ -17,11 +17,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fecamp19.backend.dtos.classroom.request.CreateClassroomRequest;
-import com.fecamp19.backend.dtos.classroom.request.CreateTeacherRequest;
+import com.fecamp19.backend.dtos.classroom.request.CreateClassroomRequestDTO;
+import com.fecamp19.backend.dtos.classroom.request.CreateTeacherRequestDTO;
 import com.fecamp19.backend.dtos.ApiResponse;
-import com.fecamp19.backend.dtos.classroom.response.ClassroomResponse;
-import com.fecamp19.backend.dtos.classroom.response.TeacherResponse;
+import com.fecamp19.backend.dtos.classroom.response.ClassroomResponseDTO;
+import com.fecamp19.backend.dtos.classroom.response.TeacherResponseDTO;
 import com.fecamp19.backend.services.classroom.ClassroomService;
 
 import lombok.RequiredArgsConstructor;
@@ -38,23 +38,23 @@ public class ClassroomController {
     // 2.2 Get classroom by ID
     // GET /api/v1/classrooms/:classId
     @GetMapping("/classrooms/{classId}")
-    public ResponseEntity<ApiResponse<ClassroomResponse>> findClassroomById(
+    public ResponseEntity<ApiResponse<ClassroomResponseDTO>> findClassroomById(
         @PathVariable Long classId) {
         
         Classroom classroom = classroomService.findClassroomById(classId);
-        return ResponseEntity.ok(new ApiResponse<>("success", ClassroomDtoMapper.toClassroomResponse(classroom)));
+        return ResponseEntity.ok(new ApiResponse<>("success", ClassroomDTOMapper.toClassroomResponse(classroom)));
     }
     
     // 2.3. Get classrooms by BaanID
     // GET /api/v1/baans/{baanId}/classrooms
     @GetMapping("/baans/{baanId}/classrooms")
-    public ResponseEntity<ApiResponse<List<ClassroomResponse>>> getClassroomsByBaan(
+    public ResponseEntity<ApiResponse<List<ClassroomResponseDTO>>> getClassroomsByBaan(
         @PathVariable Long baanId,
         @RequestParam(defaultValue = "asc") String sortByOrder
     ) {
         // The service handles finding classrooms associated with this Baan ID
         List<Classroom> classrooms = classroomService.findClassroomByBaanId(baanId, sortByOrder);
-        return ResponseEntity.ok(new ApiResponse<>("success", ClassroomDtoMapper.toClassroomResponseList(classrooms)));
+        return ResponseEntity.ok(new ApiResponse<>("success", ClassroomDTOMapper.toClassroomResponseList(classrooms)));
     }
 
     // 2.4 Create classroom for specific Baan
@@ -63,25 +63,25 @@ public class ClassroomController {
     @PostMapping("/baans/{baanId}/classrooms")
     public ResponseEntity<ApiResponse<Object>> createClassroom(
         @PathVariable Long baanId,
-        @RequestBody CreateClassroomRequest classroomRequest) { 
+        @RequestBody CreateClassroomRequestDTO classroomRequest) {
     
         // This service handles creating classroom for that baanId
         Classroom newClassroom = classroomService.createClassroom(baanId, classroomRequest.subject());
         
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDtoMapper.toClassroomResponse(newClassroom)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDTOMapper.toClassroomResponse(newClassroom)));
     }
 
     // 2.5. Add staff to classroom teachers
     // POST /api/v1/classrooms/:classId/staffs
     @PreAuthorize("hasAnyAuthority('ADD_STAFF', 'FULL_ACCESS')")
     @PostMapping("/classrooms/{classId}/staffs")
-    public ResponseEntity<ApiResponse<TeacherResponse>> addStaff(
+    public ResponseEntity<ApiResponse<TeacherResponseDTO>> addStaff(
         @PathVariable Long classId,
-        @RequestBody CreateTeacherRequest createTeacherRequest
+        @RequestBody CreateTeacherRequestDTO createTeacherRequestDTO
     ) {
         
-        Staff staff = classroomService.createTeacher(classId, createTeacherRequest.staffId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDtoMapper.toTeacherResponse(staff)));
+        Staff staff = classroomService.createTeacher(classId, createTeacherRequestDTO.staffId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDTOMapper.toTeacherResponse(staff)));
     }
 
     // 2.6 Remove staff from classroom teachers
@@ -98,7 +98,7 @@ public class ClassroomController {
 
     // 2.7 Delete classroom
     // DELETE /api/v1/classrooms/:classId
-    @PreAuthorize("hasAuthority('FULL_ACCESS')")
+    @PreAuthorize("hasAnyAuthority('DELETE_CLASSROOM', 'FULL_ACCESS')")
     @DeleteMapping("/classrooms/{classId}")
     public ResponseEntity<Void> deleteClassroom(
         @PathVariable Long classId

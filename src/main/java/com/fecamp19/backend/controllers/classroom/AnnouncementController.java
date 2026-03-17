@@ -3,7 +3,7 @@ package com.fecamp19.backend.controllers.classroom;
 import java.util.List;
 import java.util.Map;
 
-import com.fecamp19.backend.dtos.classroom.ClassroomDtoMapper;
+import com.fecamp19.backend.dtos.classroom.ClassroomDTOMapper;
 import com.fecamp19.backend.models.classroom.Announcement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -19,10 +19,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fecamp19.backend.dtos.classroom.request.CreateAnnouncementRequest;
-import com.fecamp19.backend.dtos.classroom.request.DeleteAnnouncementRequest;
+import com.fecamp19.backend.dtos.classroom.request.CreateAnnouncementRequestDTO;
+import com.fecamp19.backend.dtos.classroom.request.DeleteAnnouncementRequestDTO;
 import com.fecamp19.backend.dtos.ApiResponse;
-import com.fecamp19.backend.dtos.classroom.response.AnnouncementResponse;
+import com.fecamp19.backend.dtos.classroom.response.AnnouncementResponseDTO;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.services.classroom.AnnouncementService;
 
@@ -35,23 +35,23 @@ public class AnnouncementController {
 
     // 2.11. Get Announcements
     // GET /api/v1/announcements
-    @GetMapping("/annoucements")
-    public ResponseEntity<ApiResponse<List<AnnouncementResponse>>> getAnnouncements(
+    @GetMapping("/announcements")
+    public ResponseEntity<ApiResponse<List<AnnouncementResponseDTO>>> getAnnouncements(
         @RequestParam(required = false) String baan,
         @RequestParam(required = false) SUBJECT subject,
         @RequestParam(defaultValue = "desc") String sortByOrder,
         @RequestParam(defaultValue = "1") int page,
         @RequestParam(defaultValue = "10") int limit
     ) {
-        Page<Announcement> announcementPage = announcementService.findAnnouncement(baan, subject, page - 1, limit, "createAt", sortByOrder);
-        return ResponseEntity.ok(ApiResponse.<List<AnnouncementResponse>>builder()
+        Page<Announcement> announcementPage = announcementService.findAnnouncement(baan, subject, page - 1, limit, "createdAt", sortByOrder);
+        return ResponseEntity.ok(ApiResponse.<List<AnnouncementResponseDTO>>builder()
             .status("success")
-            .data(ClassroomDtoMapper.toAnnouncementResponseList(announcementPage.getContent()))
+            .data(ClassroomDTOMapper.toAnnouncementResponseList(announcementPage.getContent()))
             .meta(Map.of(
                 "totalItems", announcementPage.getTotalElements(),
                 "limit", announcementPage.getSize(),
                 "totalPages", announcementPage.getTotalPages(),
-                "currentPage", announcementPage.getNumber()
+                "currentPage", announcementPage.getNumber() + 1
             ))
             .build()
         );
@@ -61,14 +61,14 @@ public class AnnouncementController {
     // POST /api/v1/subject/:subject/announcements
     @PreAuthorize("hasAnyAuthority('CREATE_ANNOUNCEMENT', 'FULL_ACCESS')")
     @PostMapping("/subject/{subject}/announcements")
-    public ResponseEntity<ApiResponse<List<AnnouncementResponse>>> createAnnouncements(
+    public ResponseEntity<ApiResponse<List<AnnouncementResponseDTO>>> createAnnouncements(
             @PathVariable SUBJECT subject,
-            @RequestBody CreateAnnouncementRequest request) {
+            @RequestBody CreateAnnouncementRequestDTO request) {
 
         List<Announcement> announcements = request.baanIds().stream().map(baanId ->
             announcementService.createAnnouncement(subject, baanId, request.topic(), request.message())
         ).toList();
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDtoMapper.toAnnouncementResponseList(announcements)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDTOMapper.toAnnouncementResponseList(announcements)));
     }
 
     // 2.13. Delete Announcement(s)
@@ -76,7 +76,7 @@ public class AnnouncementController {
     @PreAuthorize("hasAnyAuthority('DELETE_ANNOUNCEMENT', 'FULL_ACCESS')")
     @DeleteMapping("/announcements")
     public ResponseEntity<Void> deleteAnnouncements(
-        @RequestBody DeleteAnnouncementRequest request
+        @RequestBody DeleteAnnouncementRequestDTO request
     ) {
         for(Long id : request.announcementIds()){
             announcementService.deleteAnnouncement(id);

@@ -7,10 +7,10 @@ import com.fecamp19.backend.models.iam.Staff;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ClassroomDtoMapper {
+public class ClassroomDTOMapper {
 
-    public static BaanResponse toBaanResponse(Baan baan) {
-        return new BaanResponse(
+    public static BaanResponseDTO toBaanResponse(Baan baan) {
+        return new BaanResponseDTO(
                 baan.getId(),
                 baan.getTitle(),
                 baan.getDescription(),
@@ -18,18 +18,18 @@ public class ClassroomDtoMapper {
         );
     }
 
-    public static List<BaanResponse> toBaanResponseList(List<Baan> baans){
-        return baans.stream().map(ClassroomDtoMapper::toBaanResponse).toList();
+    public static List<BaanResponseDTO> toBaanResponseList(List<Baan> baans){
+        return baans.stream().map(ClassroomDTOMapper::toBaanResponse).toList();
     }
 
-    public static ClassroomResponse toClassroomResponse(Classroom classroom) {
+    public static ClassroomResponseDTO toClassroomResponse(Classroom classroom) {
 
         List<ClassroomStaff> classroomStaffs = classroom.getStaffs();
         if(classroomStaffs == null){
             classroomStaffs = new ArrayList<>();
         }
 
-        return new ClassroomResponse(
+        return new ClassroomResponseDTO(
                 classroom.getId(),
                 classroom.getBaan().getId(),
                 classroom.getSubject(),
@@ -37,17 +37,17 @@ public class ClassroomDtoMapper {
         );
     }
 
-    public static List<ClassroomResponse> toClassroomResponseList(List<Classroom> classrooms){
-        return classrooms.stream().map(ClassroomDtoMapper::toClassroomResponse).toList();
+    public static List<ClassroomResponseDTO> toClassroomResponseList(List<Classroom> classrooms){
+        return classrooms.stream().map(ClassroomDTOMapper::toClassroomResponse).toList();
     }
 
-    public static TeacherResponse toTeacherResponse(Staff staff) {
+    public static TeacherResponseDTO toTeacherResponse(Staff staff) {
         if (staff == null) return null;
-        return new TeacherResponse(staff.getName(), staff.getEngineerDepartment());
+        return new TeacherResponseDTO(staff.getName(), staff.getEngineerDepartment());
     }
 
-    public static MaterialResponse toMaterialResponse(Material m) {
-        return new MaterialResponse(
+    public static MaterialResponseDTO toMaterialResponse(Material m) {
+        return new MaterialResponseDTO(
                 m.getId(),
                 m.getClassroom().getId(),
                 m.getTitle(),
@@ -61,12 +61,12 @@ public class ClassroomDtoMapper {
         );
     }
 
-    public static List<MaterialResponse> toMaterialResponseList(List<Material> materials){
-        return materials.stream().map(ClassroomDtoMapper::toMaterialResponse).toList();
+    public static List<MaterialResponseDTO> toMaterialResponseList(List<Material> materials){
+        return materials.stream().map(ClassroomDTOMapper::toMaterialResponse).toList();
     }
 
-    public static AnnouncementResponse toAnnouncementResponse(Announcement announcement){
-        return new AnnouncementResponse(
+    public static AnnouncementResponseDTO toAnnouncementResponse(Announcement announcement){
+        return new AnnouncementResponseDTO(
                 announcement.getId(),
                 announcement.getClassroom().getBaan().getId(),
                 announcement.getClassroom().getBaan().getTitle(),
@@ -79,7 +79,7 @@ public class ClassroomDtoMapper {
         );
     }
 
-    public static List<AnnouncementResponse> toAnnouncementResponseList(List<Announcement> announcements){
-        return announcements.stream().map(ClassroomDtoMapper::toAnnouncementResponse).toList();
+    public static List<AnnouncementResponseDTO> toAnnouncementResponseList(List<Announcement> announcements){
+        return announcements.stream().map(ClassroomDTOMapper::toAnnouncementResponse).toList();
     }
 }

@@ -1,9 +1,9 @@
 package com.fecamp19.backend.controllers.classroom;
 
-import com.fecamp19.backend.dtos.classroom.ClassroomDtoMapper;
-import com.fecamp19.backend.dtos.classroom.request.CreateMaterialRequest;
+import com.fecamp19.backend.dtos.classroom.ClassroomDTOMapper;
+import com.fecamp19.backend.dtos.classroom.request.CreateMaterialRequestDTO;
 import com.fecamp19.backend.dtos.ApiResponse;
-import com.fecamp19.backend.dtos.classroom.response.MaterialResponse;
+import com.fecamp19.backend.dtos.classroom.response.MaterialResponseDTO;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.classroom.Material;
 import com.fecamp19.backend.services.classroom.MaterialService;
@@ -37,20 +37,20 @@ public class MaterialController {
     // 2.8. Get all Material in specific Classroom
     // GET /api/v1/classrooms/:classId/materials
     @GetMapping("classrooms/{classId}/materials")
-    public ResponseEntity<ApiResponse<List<MaterialResponse>>> getMaterials(
+    public ResponseEntity<ApiResponse<List<MaterialResponseDTO>>> getMaterials(
         @PathVariable Long classId,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "10") int limit,
         @RequestParam(defaultValue = "createdAt") String sortBy,
         @RequestParam(defaultValue = "desc") String sortByOrder
     ) {
-        Page<Material> materialPage = materialService.findMaterialByClassId(classId, page, limit, sortByOrder, sortBy);
-        return ResponseEntity.ok(ApiResponse.<List<MaterialResponse>>builder()
+        Page<Material> materialPage = materialService.findMaterialByClassId(classId, page, limit, sortBy, sortByOrder);
+        return ResponseEntity.ok(ApiResponse.<List<MaterialResponseDTO>>builder()
             .status("success")
-            .data(ClassroomDtoMapper.toMaterialResponseList(materialPage.getContent()))
+            .data(ClassroomDTOMapper.toMaterialResponseList(materialPage.getContent()))
             .meta(Map.of(
                 "totalItems", materialPage.getTotalElements(),
-                "currentPage", materialPage.getNumber()
+                "currentPage", materialPage.getNumber() + 1
             ))
             .build()
         );
@@ -60,13 +60,13 @@ public class MaterialController {
     // POST /api/v1/subject/:SUBJECT/materials
     @PreAuthorize("hasAnyAuthority('CREATE_MATERIAL', 'FULL_ACCESS')")
     @PostMapping(value = "/subject/{subject}/materials", consumes = {"multipart/form-data"})
-    public ResponseEntity<ApiResponse<List<MaterialResponse>>> createMaterial(
-        @RequestBody SUBJECT subject,
+    public ResponseEntity<ApiResponse<List<MaterialResponseDTO>>> createMaterial(
+        @PathVariable SUBJECT subject,
         @RequestPart("file") MultipartFile file,
-        @RequestPart("data") CreateMaterialRequest request
+        @RequestPart("data") CreateMaterialRequestDTO request
     ) {
         List<Material> data = materialService.createClassroomMaterial(subject, file, request.baanIds(), request.title(), request.description(), request.fileName());
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDtoMapper.toMaterialResponseList(data)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDTOMapper.toMaterialResponseList(data)));
     }
     
     // 2.10. Delete material

@@ -4,7 +4,7 @@ import com.fecamp19.backend.enums.SUBJECT;
 
 import java.time.LocalDateTime;
 
-public record AnnouncementResponse (
+public record AnnouncementResponseDTO(
     Long announcementId,
     Long baanId,
     String baan,

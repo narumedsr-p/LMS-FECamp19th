@@ -5,6 +5,8 @@ import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.exceptions.FileUploadException;
 import com.fecamp19.backend.models.classroom.Classroom;
 import com.fecamp19.backend.models.classroom.Material;
+import com.fecamp19.backend.models.interaction.Board;
+import com.fecamp19.backend.models.interaction.Conversation;
 import com.fecamp19.backend.repositories.classroom.ClassroomRepository;
 import com.fecamp19.backend.repositories.classroom.MaterialRepository;
 import org.apache.commons.io.FilenameUtils;
@@ -18,12 +20,9 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
-import software.amazon.awssdk.services.s3.model.PutObjectResponse;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class MaterialService {
@@ -70,7 +69,6 @@ public class MaterialService {
     }
 
     public List<Material> createClassroomMaterial(SUBJECT subject, MultipartFile file, List<Long> baanIds, String title, String description, String fileName){
-        // 1 file, multiple materials
         String fileKey = uploadFile(file);
 
         List<Material> materials = baanIds.stream().map(
@@ -90,6 +88,40 @@ public class MaterialService {
                 }).toList();
 
         return materialRepository.saveAll(materials);
+    }
+
+    public Material createBoardMaterial(Board board, MultipartFile file, String title, String description, String fileName){
+        String fileKey = uploadFile(file);
+
+        return materialRepository.save(
+                Material.builder()
+                        .board(board)
+                        .title(title)
+                        .description(description)
+                        .fileName(fileName)
+                        .fileType(FilenameUtils.getExtension(file.getOriginalFilename()))
+                        .fileSize((int)file.getSize())
+                        .fileUrl(keyToUrl(fileKey))
+                        .fileKey(fileKey)
+                        .build()
+        );
+    }
+
+    public Material createConversationMaterial(Conversation conversation, MultipartFile file, String title, String description, String fileName){
+        String fileKey = uploadFile(file);
+
+        return materialRepository.save(
+                Material.builder()
+                        .conversation(conversation)
+                        .title(title)
+                        .description(description)
+                        .fileName(fileName)
+                        .fileType(FilenameUtils.getExtension(file.getOriginalFilename()))
+                        .fileSize((int)file.getSize())
+                        .fileUrl(keyToUrl(fileKey))
+                        .fileKey(fileKey)
+                        .build()
+        );
     }
 
     public void deleteMaterial(Long id){
