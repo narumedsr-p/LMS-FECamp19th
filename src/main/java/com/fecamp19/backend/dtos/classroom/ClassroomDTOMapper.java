@@ -42,7 +42,9 @@ public class ClassroomDTOMapper {
     }
 
     public static TeacherResponseDTO toTeacherResponse(Staff staff) {
-        if (staff == null) return null;
+        if (staff == null){
+            return null;
+        }
         return new TeacherResponseDTO(staff.getName(), staff.getEngineerDepartment());
     }
 

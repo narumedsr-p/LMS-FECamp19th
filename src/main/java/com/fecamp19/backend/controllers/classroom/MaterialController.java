@@ -57,9 +57,9 @@ public class MaterialController {
     }
 
     // 2.9. Create material for specific subject
-    // POST /api/v1/subject/:SUBJECT/materials
+    // POST /api/v1/subjects/:SUBJECT/materials
     @PreAuthorize("hasAnyAuthority('CREATE_MATERIAL', 'FULL_ACCESS')")
-    @PostMapping(value = "/subject/{subject}/materials", consumes = {"multipart/form-data"})
+    @PostMapping(value = "/subjects/{subject}/materials", consumes = {"multipart/form-data"})
     public ResponseEntity<ApiResponse<List<MaterialResponseDTO>>> createMaterial(
         @PathVariable SUBJECT subject,
         @RequestPart("file") MultipartFile file,

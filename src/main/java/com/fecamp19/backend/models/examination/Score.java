@@ -33,7 +33,8 @@ public class Score extends BaseEntity {
     private Camper camper;
     
     @Enumerated(EnumType.STRING)
-    private TESTTYPE testtype;
+    @Column(name = "test_type")
+    private TESTTYPE testType;
 
     @Enumerated(EnumType.STRING)
     private SUBJECT subject;

@@ -14,8 +14,8 @@ import com.fecamp19.backend.models.examination.Score;
 public interface ScoreRepository extends JpaRepository<Score, Long> {
      List<Score> findByTestType(TESTTYPE testType);
      List<Score> findByTestTypeAndSubject(TESTTYPE testType, SUBJECT subject);
-     Optional<Score> findByCamperIdAndTestTypeandSubject(Long camperId, 
-                                                         TESTTYPE testType, 
+     Optional<Score> findByCamperIdAndTestTypeAndSubject(Long camperId,
+                                                         TESTTYPE testType,
                                                          SUBJECT subject);
 }
 

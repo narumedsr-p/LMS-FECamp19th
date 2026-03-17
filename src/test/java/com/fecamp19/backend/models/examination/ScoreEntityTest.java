@@ -22,7 +22,7 @@ public class ScoreEntityTest {
     @Test
     void shouldPersistScoreWithCamper() {
         Score score = Score.builder()
-                .testtype(TESTTYPE.PRETEST)
+                .testType(TESTTYPE.PRETEST)
                 .subject(SUBJECT.CHEMISTRY)
                 .gradedAt(LocalDateTime.now())
                 .score(85.5f)
@@ -35,7 +35,7 @@ public class ScoreEntityTest {
 
         assertThat(saved).isNotNull();
         assertThat(saved.getId()).isEqualTo(score.getId());
-        assertThat(saved.getTesttype()).isEqualTo(TESTTYPE.PRETEST);
+        assertThat(saved.getTestType()).isEqualTo(TESTTYPE.PRETEST);
         assertThat(saved.getSubject()).isEqualTo(SUBJECT.CHEMISTRY);
         assertThat(saved.getScore()).isEqualTo(85.5f);
         assertThat(saved.getGradedAt()).isNotNull();

@@ -44,14 +44,14 @@ public class MaterialService {
                 .contentType(file.getContentType())
                 .build();
 
-        try {
-            s3Client.putObject(
-                    putObjectRequest,
-                    RequestBody.fromBytes(file.getBytes())
-            );
-        } catch (IOException e) {
-            throw new FileUploadException("Invalid file");
-        }
+//        try {
+//            s3Client.putObject(
+//                    putObjectRequest,
+//                    RequestBody.fromBytes(file.getBytes())
+//            );
+//        } catch (IOException e) {
+//            throw new FileUploadException("Invalid file");
+//        }
 
         return key;
     }
@@ -61,7 +61,7 @@ public class MaterialService {
                         .bucket(BUCKET_NAME)
                         .key(key)
                         .build();
-        s3Client.deleteObject(deleteObjectRequest);
+//        s3Client.deleteObject(deleteObjectRequest);
     }
 
     public String keyToUrl(String key){

@@ -7,6 +7,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.classroom.Baan;
@@ -30,16 +31,34 @@ public class ClassroomService {
     @Autowired
     private StaffRepository staffRepository;
 
+    @Transactional(readOnly = true)
     public Classroom findClassroomById(Long id) {
-        return classroomRepository.findById(id)
+        Classroom classroom = classroomRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Classroom not found"));
+
+        // Ensure staffs collection is initialized before leaving the transactional context
+        if (classroom.getStaffs() != null) {
+            classroom.getStaffs().size();
+        }
+
+        return classroom;
     }
 
+    @Transactional(readOnly = true)
     public List<Classroom> findClassroomByBaanId(Long baanId, String sortDirection) {
         Sort sort = "desc".equalsIgnoreCase(sortDirection)
                 ? Sort.by("subject").descending()
                 : Sort.by("subject").ascending();
-        return classroomRepository.findByBaanId(baanId, sort);
+        List<Classroom> classrooms = classroomRepository.findByBaanId(baanId, sort);
+
+        // Initialize staffs collections for all classrooms
+        classrooms.forEach(c -> {
+            if (c.getStaffs() != null) {
+                c.getStaffs().size();
+            }
+        });
+
+        return classrooms;
     }
 
     public Classroom createClassroom(Long baanId, SUBJECT subject) {
@@ -53,7 +72,8 @@ public class ClassroomService {
     }
 
     public Staff createTeacher(Long classId, Long staffId) {
-        Classroom classroom = findClassroomById(classId);
+        Classroom classroom = classroomRepository.findById(classId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Classroom not found"));
         Staff staff = staffRepository.findById(staffId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Staff not found"));
         ClassroomStaffPK pk = new ClassroomStaffPK(classId, staffId);
@@ -78,7 +98,9 @@ public class ClassroomService {
     }
 
     public void deleteClassroom(Long classId) {
-        findClassroomById(classId);
+        if (!classroomRepository.existsById(classId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Classroom not found");
+        }
         classroomRepository.deleteById(classId);
     }
 }

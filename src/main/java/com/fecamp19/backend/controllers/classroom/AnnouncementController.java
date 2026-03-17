@@ -58,9 +58,9 @@ public class AnnouncementController {
     }
     
     // 2.12. Create Announcements for specific subject
-    // POST /api/v1/subject/:subject/announcements
+    // POST /api/v1/subjects/:subject/announcements
     @PreAuthorize("hasAnyAuthority('CREATE_ANNOUNCEMENT', 'FULL_ACCESS')")
-    @PostMapping("/subject/{subject}/announcements")
+    @PostMapping("/subjects/{subject}/announcements")
     public ResponseEntity<ApiResponse<List<AnnouncementResponseDTO>>> createAnnouncements(
             @PathVariable SUBJECT subject,
             @RequestBody CreateAnnouncementRequestDTO request) {
