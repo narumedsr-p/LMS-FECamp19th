@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotEmpty;
 
 import java.util.List;
 
-public record DeleteAnnouncementRequest (
+public record DeleteAnnouncementRequestDTO(
     @NotEmpty
     List<Long> announcementIds
 ) {}

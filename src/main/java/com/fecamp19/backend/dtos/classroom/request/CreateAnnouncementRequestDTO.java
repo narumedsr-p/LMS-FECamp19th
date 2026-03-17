@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotEmpty;
 
 import java.util.List;
 
-public record CreateAnnouncementRequest (
+public record CreateAnnouncementRequestDTO(
     @NotBlank
     String topic,
     String message,
