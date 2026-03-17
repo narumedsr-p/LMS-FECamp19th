@@ -34,8 +34,8 @@ public class CamperAnswer extends BaseEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Camper camper;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // @Id
+    // @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer question_number;
 
     @Enumerated(EnumType.STRING)

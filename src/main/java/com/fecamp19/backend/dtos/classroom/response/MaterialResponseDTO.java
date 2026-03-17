@@ -2,7 +2,7 @@ package com.fecamp19.backend.dtos.classroom.response;
 
 import java.time.LocalDateTime;
 
-public record MaterialResponse (
+public record MaterialResponseDTO(
     Long materialId,
     Long classId,
     String title,

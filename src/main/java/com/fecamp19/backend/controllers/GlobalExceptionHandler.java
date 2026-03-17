@@ -1,5 +1,6 @@
 package com.fecamp19.backend.controllers;
 
+import com.fecamp19.backend.exceptions.FileUploadException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -81,4 +82,16 @@ public class GlobalExceptionHandler {
         body.put("timestamp", java.time.Instant.now().toString());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
     }
+
+    // File upload failed
+    @ExceptionHandler(FileUploadException.class)
+    public ResponseEntity<Map<String, Object>> handleFileUploadException(FileUploadException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("status", "error");
+        body.put("message", ex.getMessage());
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(body);
+    }
+
 }

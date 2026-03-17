@@ -7,16 +7,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-public record CreateMaterialRequest (
+public record CreateMaterialRequestDTO(
     @NotBlank
     String fileName,
 
     @NotBlank
     String title,
     String description,
-
-    @NotNull
-    MultipartFile file,
 
     @NotEmpty
     List<Long> baanIds
