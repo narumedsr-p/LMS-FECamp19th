@@ -1,5 +1,16 @@
 package com.fecamp19.backend.services.interactions;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
 import com.fecamp19.backend.dtos.interactions.request.CreateBoardRequestDTO;
 import com.fecamp19.backend.dtos.interactions.request.GetAllBoard_ConversationQueryDTO;
 import com.fecamp19.backend.dtos.interactions.request.UpdateBoardRequestDTO;
@@ -11,15 +22,6 @@ import com.fecamp19.backend.models.iam.User;
 import com.fecamp19.backend.models.interaction.Board;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import com.fecamp19.backend.repositories.interaction.BoardRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-import java.util.List;
 
 @Service
 public class BoardService {
@@ -28,14 +30,15 @@ public class BoardService {
     @Autowired
     private UserRepository userRepository;
 
-    private BoardResponseDTO convertBoardToDTO(Board board) {
+    private BoardResponseDTO convertBoardToDTO(Board board, Long userId) {
         return new BoardResponseDTO(
                 board.getId(),
                 board.getSubject().toString(),
                 board.getTopic(),
                 board.getDescription(),
                 board.getResolved(),
-                board.getCreator() != null ? board.getCreator().getId() : null,
+                // board.getCreator() != null ? board.getCreator().getId() : null,
+                board.getCreator() != null ? board.getCreator().getId().equals(userId) : false, // required by frontend
                 board.getCreatedAt().toString(),
                 board.getUpdatedAt().toString()
         );
@@ -46,18 +49,18 @@ public class BoardService {
         return  boardRepository.findAll(pageable);
     }
 
-    private Page<Board> getAllBoardsOnlyMe(int page, int size, Long user_id) {
+    private Page<Board> getAllBoardsOnlyMe(int page, int size, Long userId) {
         Pageable pageable = PageRequest.of(page,size, Sort.Direction.DESC, "createdAt");
-        return  boardRepository.findByCreatorId(user_id,pageable);
+        return  boardRepository.findByCreatorId(userId,pageable);
     }
 
-    public GetAllBoardResponseDTO getAllBoardByQuery(Long user_id,GetAllBoard_ConversationQueryDTO dto) {
+    public GetAllBoardResponseDTO getAllBoardByQuery(Long userId,GetAllBoard_ConversationQueryDTO dto) {
         try {
             Page<Board> boardPage;
             if (dto.onlyMe() == null || !dto.onlyMe()) {
                 boardPage = getAllBoards(dto.page()-1,dto.limit());
             } else {
-                boardPage = getAllBoardsOnlyMe(dto.page()-1,dto.limit(),user_id);
+                boardPage = getAllBoardsOnlyMe(dto.page()-1,dto.limit(),userId);
             }
             MetaDTO meta = new MetaDTO(
                     (int) boardPage.getTotalElements(), // totalItems
@@ -66,7 +69,7 @@ public class BoardService {
                     boardPage.getNumber() + 1           // currentPage
             );
             List<BoardResponseDTO> data = boardPage.getContent().stream()
-                    .map(this::convertBoardToDTO)
+                    .map(board -> convertBoardToDTO(board, userId))
                     .toList();
             return new GetAllBoardResponseDTO("success", data, meta);
         } catch (Exception e) {
@@ -76,15 +79,15 @@ public class BoardService {
         }
     }
 
-    public CRU_BoardResponseDTO getSpecificBoard(Long boardId) {
+    public CRU_BoardResponseDTO getSpecificBoard(Long userId, Long boardId) {
         return boardRepository.findById(boardId)
-                .map(this::convertBoardToDTO)
+                .map(board -> convertBoardToDTO(board, userId))
                 .map(dto -> new CRU_BoardResponseDTO("success", dto))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Board not found"));
     }
 
-    public CRU_BoardResponseDTO createBoard(Long user_id, CreateBoardRequestDTO dto) {
-        User author = userRepository.findById(user_id)
+    public CRU_BoardResponseDTO createBoard(Long userId, CreateBoardRequestDTO dto) {
+        User author = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         Board board = boardRepository.save(Board.builder()
                 .subject(dto.subject())
@@ -93,7 +96,7 @@ public class BoardService {
                 .creator(author)
                 .resolved(false)
                 .build());
-        return new CRU_BoardResponseDTO("success",convertBoardToDTO(board));
+        return new CRU_BoardResponseDTO("success",convertBoardToDTO(board, userId));
     }
 
     public CRU_BoardResponseDTO updateBoard(Long boardId, Long userId, UpdateBoardRequestDTO dto) {
@@ -106,7 +109,7 @@ public class BoardService {
         board.setDescription(dto.description() != null ? dto.description() : board.getDescription());
         board.setResolved(dto.resolved() != null ? dto.resolved() : board.getResolved());
         Board updatedBoard = boardRepository.save(board);
-        return new CRU_BoardResponseDTO("success", convertBoardToDTO(updatedBoard));
+        return new CRU_BoardResponseDTO("success", convertBoardToDTO(updatedBoard, userId));
     }
 
     public void deleteBoard(Long boardId, Long userId) {
