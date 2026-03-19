@@ -36,7 +36,7 @@ public class StatisticsService {
                 .toList();
 
         float camperScore = scoreRepository
-                .findByCamperIdAndTestTypeandSubject(camperId, testType, subject)
+                .findByCamperIdAndTestTypeAndSubject(camperId, testType, subject)
                 .orElseThrow(() -> new RuntimeException("Score not found for camperId: " + camperId))
                 .getScore();
 
