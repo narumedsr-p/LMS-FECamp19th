@@ -1,17 +1,25 @@
 package com.fecamp19.backend.controllers.iam;
 
+import com.fecamp19.backend.dtos.ApiResponse;
+import com.fecamp19.backend.dtos.classroom.ClassroomDTOMapper;
+import com.fecamp19.backend.dtos.classroom.response.MaterialResponseDTO;
 import com.fecamp19.backend.dtos.iam.UserPrincipal;
 import com.fecamp19.backend.dtos.iam.request.LinkLineRequestDTO;
 import com.fecamp19.backend.dtos.iam.request.UpdateProfileRequestDTO;
+import com.fecamp19.backend.dtos.iam.response.CamperProfileDTO;
 import com.fecamp19.backend.dtos.iam.response.LinkLineResponseDTO;
 import com.fecamp19.backend.dtos.iam.response.UserProfileResponseDTO;
 import com.fecamp19.backend.services.iam.UserProfileService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 @RestController
 public class UserProfileController {
@@ -43,5 +51,47 @@ public class UserProfileController {
     ) {
         LinkLineResponseDTO result = userProfileService.linkLine(body);
         return ResponseEntity.status(HttpStatus.OK).body(result);
+    }
+
+    @GetMapping("/api/v1/campers")
+    public ResponseEntity<ApiResponse<List<UserProfileResponseDTO>>> findCampers(
+            @RequestParam(required = false) Long baanId,
+            @RequestParam(defaultValue = "") String searchString,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortByOrder,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int limit
+    ) {
+        Page<UserProfileResponseDTO> result = userProfileService.findCampers(baanId, searchString, sortBy, sortByOrder, page - 1, limit);
+        return ResponseEntity.ok(ApiResponse.<List<UserProfileResponseDTO>>builder()
+                .status("success")
+                .data(result.getContent())
+                .meta(Map.of(
+                        "totalItems", result.getTotalElements(),
+                        "currentPage", result.getNumber() + 1
+                ))
+                .build()
+        );
+    }
+
+    @GetMapping("/api/v1/staffs")
+    public ResponseEntity<ApiResponse<List<UserProfileResponseDTO>>> findStaffs(
+            @RequestParam(required = false) Long baanId,
+            @RequestParam(defaultValue = "") String searchString,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortByOrder,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int limit
+    ) {
+        Page<UserProfileResponseDTO> result = userProfileService.findStaffs(baanId, searchString, sortBy, sortByOrder, page - 1, limit);
+        return ResponseEntity.ok(ApiResponse.<List<UserProfileResponseDTO>>builder()
+                .status("success")
+                .data(result.getContent())
+                .meta(Map.of(
+                        "totalItems", result.getTotalElements(),
+                        "currentPage", result.getNumber() + 1
+                ))
+                .build()
+        );
     }
 }
