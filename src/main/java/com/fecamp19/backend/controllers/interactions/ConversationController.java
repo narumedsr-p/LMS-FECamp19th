@@ -21,10 +21,12 @@ public class ConversationController {
 
     @GetMapping("/api/board/{boardId}/interact")
     public ResponseEntity<GetAllConversationResponseDTO> getAllInteraction(
+            @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable("boardId") Long boardId,
             @Valid GetAllBoard_ConversationQueryDTO params
     ) {
-        GetAllConversationResponseDTO result = conversationService.getAllConversation(boardId, params);
+        Long userId = principal.id();
+        GetAllConversationResponseDTO result = conversationService.getAllConversation(userId, boardId, params);
         return ResponseEntity.status(HttpStatus.OK).body(result);
     }
 

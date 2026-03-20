@@ -39,7 +39,7 @@ public class ConversationService {
     private BoardRepository boardRepository;
 
 
-    private ConversationResponseDTO convertConversationToDTO(Conversation conversation) {
+    private ConversationResponseDTO convertConversationToDTO(Conversation conversation, Long userId) {
         User user =  userRepository.findById(conversation.getUser().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found"));
         String displayName;
@@ -52,17 +52,18 @@ public class ConversationService {
                 conversation.getId(),
                 conversation.getMessage(),
                 new ConversationResponseDTO.AuthorDTO(displayName,user.getProfileType().toString()),
+                user.getId().equals(userId), // required by frontend
                 conversation.getCreatedAt().toString(),
                 conversation.getUpdatedAt().toString()
         );
     }
 
     private Page<Conversation> getAllConversations(int page, int size, Long board_id) {
-        Pageable pageable = PageRequest.of(page,size, Sort.Direction.DESC, "createdAt");
+        Pageable pageable = PageRequest.of(page,size, Sort.Direction.ASC, "createdAt"); // frontend wants it to be in ascending order.
         return  conversationRepository.findByBoardId(board_id,pageable);
     }
 
-    public GetAllConversationResponseDTO getAllConversation(Long boardId, GetAllBoard_ConversationQueryDTO dto) {
+    public GetAllConversationResponseDTO getAllConversation(Long userId, Long boardId, GetAllBoard_ConversationQueryDTO dto) {
         try {
             Page<Conversation> conversationPage = getAllConversations(dto.page()-1,dto.limit(),boardId);
             MetaDTO meta = new MetaDTO(
@@ -72,7 +73,7 @@ public class ConversationService {
                     conversationPage.getNumber() + 1           // currentPage
             );
             List<ConversationResponseDTO> data = conversationPage.getContent().stream()
-                    .map(this::convertConversationToDTO)
+                    .map(conversation -> convertConversationToDTO(conversation, userId))
                     .toList();
             return new GetAllConversationResponseDTO("success", data, meta);
         } catch (Exception e) {
@@ -92,26 +93,26 @@ public class ConversationService {
                 .user(user)
                 .board(board)
                 .build());
-        return new CU_ConversationResponseDTO("success",convertConversationToDTO(conversation));
+        return new CU_ConversationResponseDTO("success",convertConversationToDTO(conversation, userId));
     }
 
-    public CU_ConversationResponseDTO updateConversation(Long conversationId,Long user_id, UpdateConversationRequestDTO body) {
+    public CU_ConversationResponseDTO updateConversation(Long conversationId,Long userId, UpdateConversationRequestDTO body) {
         Conversation conversation = conversationRepository.findById(conversationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Conversation not found"));
-        if (!conversation.getUser().getId().equals(user_id)) {
+        if (!conversation.getUser().getId().equals(userId)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"User isn't owned by this conversation");
         }
         if (body.message() != null && !body.message().isEmpty()) {
             conversation.setMessage(body.message());
         }
         Conversation updatedConversation = conversationRepository.save(conversation);
-        return new CU_ConversationResponseDTO("success",convertConversationToDTO(updatedConversation));
+        return new CU_ConversationResponseDTO("success",convertConversationToDTO(updatedConversation, userId));
     }
 
-    public void  deleteConversation(Long conversationId, Long user_id) {
+    public void  deleteConversation(Long conversationId, Long userId) {
         Conversation conversation = conversationRepository.findById(conversationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Conversation not found"));
-        if (conversation.getUser().getId().equals(user_id)) {
+        if (conversation.getUser().getId().equals(userId)) {
             conversationRepository.delete(conversation);
         } else {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Conversation isn't owned by this user");
