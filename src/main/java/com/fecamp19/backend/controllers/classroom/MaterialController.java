@@ -39,12 +39,12 @@ public class MaterialController {
     @GetMapping("classrooms/{classId}/materials")
     public ResponseEntity<ApiResponse<List<MaterialResponseDTO>>> getMaterials(
         @PathVariable Long classId,
-        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "1") int page,
         @RequestParam(defaultValue = "10") int limit,
         @RequestParam(defaultValue = "createdAt") String sortBy,
         @RequestParam(defaultValue = "desc") String sortByOrder
     ) {
-        Page<Material> materialPage = materialService.findMaterialByClassId(classId, page, limit, sortBy, sortByOrder);
+        Page<Material> materialPage = materialService.findMaterialByClassroomId(classId, page - 1, limit, sortBy, sortByOrder);
         return ResponseEntity.ok(ApiResponse.<List<MaterialResponseDTO>>builder()
             .status("success")
             .data(ClassroomDTOMapper.toMaterialResponseList(materialPage.getContent()))

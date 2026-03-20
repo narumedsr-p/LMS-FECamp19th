@@ -44,14 +44,14 @@ public class MaterialService {
                 .contentType(file.getContentType())
                 .build();
 
-//        try {
-//            s3Client.putObject(
-//                    putObjectRequest,
-//                    RequestBody.fromBytes(file.getBytes())
-//            );
-//        } catch (IOException e) {
-//            throw new FileUploadException("Invalid file");
-//        }
+        try {
+            s3Client.putObject(
+                    putObjectRequest,
+                    RequestBody.fromBytes(file.getBytes())
+            );
+        } catch (IOException e) {
+            throw new FileUploadException("Invalid file");
+        }
 
         return key;
     }
@@ -61,7 +61,7 @@ public class MaterialService {
                         .bucket(BUCKET_NAME)
                         .key(key)
                         .build();
-//        s3Client.deleteObject(deleteObjectRequest);
+        s3Client.deleteObject(deleteObjectRequest);
     }
 
     public String keyToUrl(String key){
@@ -74,7 +74,7 @@ public class MaterialService {
         List<Material> materials = baanIds.stream().map(
                 (baanId) -> {
                     Classroom classroom = classroomRepository.findByBaanIdAndSubject(baanId, subject)
-                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Classroom not found in Baan: " + baanId.toString()));
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Classroom not found in BaanId: " + baanId.toString()));
                     return Material.builder()
                             .classroom(classroom)
                             .title(title)
@@ -136,10 +136,24 @@ public class MaterialService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Material not found"));
     }
 
-    public Page<Material> findMaterialByClassId(Long classId, int page, int limit, String sortBy, String sortDirection){
-        Sort sort = "desc".equalsIgnoreCase(sortDirection)
-                ? Sort.by(sortBy).descending()
-                : Sort.by(sortBy).ascending();
+    public Page<Material> findMaterialByClassroomId(Long classId, int page, int limit, String sortBy, String sortByOrder){
+        if(!(
+                sortBy.equals("title") ||
+                sortBy.equals("modifiedAt") ||
+                sortBy.equals("createdAt")
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sortBy. Allowed values: title, modifiedAt, createdAt"
+            );
+        }
+        Sort sort = "asc".equalsIgnoreCase(sortByOrder)
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+
+        page = Math.max(page, 0);
+        limit = Math.max(limit, 1);
+
         Pageable pageable = PageRequest.of(page, limit, sort);
         return materialRepository.findByClassroomId(classId, pageable);
     }

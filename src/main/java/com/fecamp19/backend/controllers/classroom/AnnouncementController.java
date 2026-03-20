@@ -1,5 +1,6 @@
 package com.fecamp19.backend.controllers.classroom;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -43,7 +44,7 @@ public class AnnouncementController {
         @RequestParam(defaultValue = "1") int page,
         @RequestParam(defaultValue = "10") int limit
     ) {
-        Page<Announcement> announcementPage = announcementService.findAnnouncement(baan, subject, page - 1, limit, "createdAt", sortByOrder);
+        Page<Announcement> announcementPage = announcementService.findAnnouncement(baan, subject, page - 1, limit, sortByOrder);
         return ResponseEntity.ok(ApiResponse.<List<AnnouncementResponseDTO>>builder()
             .status("success")
             .data(ClassroomDTOMapper.toAnnouncementResponseList(announcementPage.getContent()))
@@ -65,9 +66,10 @@ public class AnnouncementController {
             @PathVariable SUBJECT subject,
             @RequestBody CreateAnnouncementRequestDTO request) {
 
-        List<Announcement> announcements = request.baanIds().stream().map(baanId ->
-            announcementService.createAnnouncement(subject, baanId, request.topic(), request.message())
-        ).toList();
+        if (request.baanIds().isEmpty()) {
+            return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", new ArrayList<>()));
+        }
+        List<Announcement> announcements = announcementService.createAnnouncements(subject, request.baanIds(), request.topic(), request.message());
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDTOMapper.toAnnouncementResponseList(announcements)));
     }
 
