@@ -70,6 +70,7 @@ public class BoardService {
             );
             List<BoardResponseDTO> data = boardPage.getContent().stream()
                     .map(board -> convertBoardToDTO(board, userId))
+                    .filter(board -> (dto.resolved() != null? board.resolved() == dto.resolved() : true)) // required by frontend
                     .toList();
             return new GetAllBoardResponseDTO("success", data, meta);
         } catch (Exception e) {
