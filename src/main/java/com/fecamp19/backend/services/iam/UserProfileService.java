@@ -14,6 +14,10 @@ import com.fecamp19.backend.repositories.iam.CamperRepository;
 import com.fecamp19.backend.repositories.iam.StaffRepository;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -144,5 +148,68 @@ public class UserProfileService {
             staffRepository.save(staff);
         }
         return  new LinkLineResponseDTO("Line profile created");
+    }
+
+    public Page<UserProfileResponseDTO> findCampers(Long baanId, String searchString, String sortBy, String sortByOrder, int page, int limit) {
+        sortBy = sortBy.toLowerCase();
+        if(!(
+                sortBy.equals("name") ||
+                sortBy.equals("surname") ||
+                sortBy.equals("nickname") ||
+                sortBy.equals("school")
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sortBy. Allowed values: name, surname, nickname, school"
+            );
+        }
+
+        page = Math.max(page, 0);
+        limit = Math.max(limit, 1);
+
+        Sort sort = "desc".equalsIgnoreCase(sortByOrder)
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        searchString = searchString == null ? "" : searchString.trim();
+        Pageable pageable = PageRequest.of(page, limit, sort);
+
+        if (baanId == null) {
+            return camperRepository.findCampersBySearchString(searchString, pageable)
+                    .map(camper -> camperToDTO(camper.getId(), camper));
+        }
+        return camperRepository.findCampersByBaanIdAndSearchString(baanId, searchString, pageable)
+                .map(camper -> camperToDTO(camper.getId(), camper));
+    }
+
+    public Page<UserProfileResponseDTO> findStaffs(Long baanId, String searchString, String sortBy, String sortByOrder, int page, int limit) {
+        sortBy = sortBy.toLowerCase();
+        if(!(
+                sortBy.equals("name") ||
+                sortBy.equals("surname") ||
+                sortBy.equals("nickname")
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sortBy. Allowed values: name, surname, nickname"
+            );
+        }
+
+        page = Math.max(page, 0);
+        limit = Math.max(limit, 1);
+
+        Sort sort = "desc".equalsIgnoreCase(sortByOrder)
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        searchString = searchString == null ? "" : searchString.trim();
+        Pageable pageable = PageRequest.of(page, limit, sort);
+
+        if (baanId == null) {
+            return staffRepository.findStaffsBySearchString(searchString, pageable)
+                    .map(staff -> staffToDTO(staff.getId(), staff));
+        }
+        return staffRepository.findStaffsByBaanIdAndSearchString(baanId, searchString, pageable)
+                .map(staff -> staffToDTO(staff.getId(), staff));
     }
 }
