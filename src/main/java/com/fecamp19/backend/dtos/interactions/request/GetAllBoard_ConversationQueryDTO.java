@@ -15,5 +15,6 @@ public record GetAllBoard_ConversationQueryDTO(
         @Max(value = 100, message = "Page cannot exceed 100")
         Integer limit,
 
-        Boolean onlyMe
+        Boolean onlyMe,
+        Boolean resolved
 ){}
