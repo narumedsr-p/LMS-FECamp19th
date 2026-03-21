@@ -54,24 +54,42 @@ public class BoardService {
         return  boardRepository.findByCreatorId(userId,pageable);
     }
 
+    private Page<Board> getAllResolvedBoard(int page, int size, boolean resolved) {
+        Pageable pageable = PageRequest.of(page,size, Sort.Direction.DESC, "createdAt");
+        return  boardRepository.findByResolved(resolved, pageable);
+    }
+
+    private Page<Board> getAllResolvedBoardBoardsOnlyMe(int page, int size, Long userId, boolean resolved) {
+        Pageable pageable = PageRequest.of(page,size, Sort.Direction.DESC, "createdAt");
+        return  boardRepository.findByCreatorIdAndResolved(userId, resolved, pageable);
+    }
+
     public GetAllBoardResponseDTO getAllBoardByQuery(Long userId,GetAllBoard_ConversationQueryDTO dto) {
         try {
             Page<Board> boardPage;
             if (dto.onlyMe() == null || !dto.onlyMe()) {
-                boardPage = getAllBoards(dto.page()-1,dto.limit());
+                if(dto.resolved() == null) {
+                    boardPage = getAllBoards(dto.page() - 1, dto.limit());
+                } else {
+                    boardPage = getAllResolvedBoard(dto.page() - 1, dto.limit(), dto.resolved());
+                }
             } else {
-                boardPage = getAllBoardsOnlyMe(dto.page()-1,dto.limit(),userId);
+                if(dto.resolved() == null) {
+                    boardPage = getAllBoardsOnlyMe(dto.page()-1,dto.limit(),userId);
+                } else {
+                    boardPage = getAllResolvedBoardBoardsOnlyMe(dto.page() - 1, dto.limit(), userId, dto.resolved());
+                }
             }
+            List<BoardResponseDTO> data = boardPage.getContent().stream()
+                    .map(board -> convertBoardToDTO(board, userId))
+                    // .filter(board -> (dto.resolved() != null? board.resolved() == dto.resolved() : true)) // required by frontend
+                    .toList();
             MetaDTO meta = new MetaDTO(
                     (int) boardPage.getTotalElements(), // totalItems
                     boardPage.getSize(),                // limit (k)
                     boardPage.getTotalPages(),          // totalPages
                     boardPage.getNumber() + 1           // currentPage
             );
-            List<BoardResponseDTO> data = boardPage.getContent().stream()
-                    .map(board -> convertBoardToDTO(board, userId))
-                    .filter(board -> (dto.resolved() != null? board.resolved() == dto.resolved() : true)) // required by frontend
-                    .toList();
             return new GetAllBoardResponseDTO("success", data, meta);
         } catch (Exception e) {
             throw new ResponseStatusException(
