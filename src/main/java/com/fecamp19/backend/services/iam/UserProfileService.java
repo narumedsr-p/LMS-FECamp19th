@@ -2,14 +2,13 @@ package com.fecamp19.backend.services.iam;
 
 import com.fecamp19.backend.dtos.iam.request.LinkLineRequestDTO;
 import com.fecamp19.backend.dtos.iam.request.UpdateProfileRequestDTO;
-import com.fecamp19.backend.dtos.iam.response.CamperProfileDTO;
-import com.fecamp19.backend.dtos.iam.response.LinkLineResponseDTO;
-import com.fecamp19.backend.dtos.iam.response.StaffProfileDTO;
-import com.fecamp19.backend.dtos.iam.response.UserProfileResponseDTO;
+import com.fecamp19.backend.dtos.iam.response.*;
 import com.fecamp19.backend.enums.PROFILETYPE;
+import com.fecamp19.backend.models.classroom.Baan;
 import com.fecamp19.backend.models.iam.Camper;
 import com.fecamp19.backend.models.iam.Staff;
 import com.fecamp19.backend.models.iam.User;
+import com.fecamp19.backend.repositories.classroom.BaanRepository;
 import com.fecamp19.backend.repositories.iam.CamperRepository;
 import com.fecamp19.backend.repositories.iam.StaffRepository;
 import com.fecamp19.backend.repositories.iam.UserRepository;
@@ -37,12 +36,21 @@ public class UserProfileService {
     private StaffRepository staffRepository;
 
     @Autowired
+    private BaanRepository baanRepository;
+
+    @Autowired
     private AuthenticationManager authenticationManager;
 
-    public CamperProfileDTO camperToDTO(Long userId, Camper camper) {
+    public CamperProfileDTO camperToDTO(Long userId, Camper camper, Baan baan) {
+        BaanDTO baanDTO = BaanDTO.builder()
+                .baan_id(baan.getId())
+                .baan_name(baan.getTitle())
+                .build();
         return CamperProfileDTO.builder()
                 .profileType(PROFILETYPE.CAMPER.toString())
                 .userId(userId)
+                .baan(baanDTO)
+                .gender(camper.getGender())
                 .name(camper.getName())
                 .surname(camper.getSurname())
                 .nickname(camper.getNickname())
@@ -60,10 +68,16 @@ public class UserProfileService {
                 .build();
     }
 
-    public StaffProfileDTO staffToDTO(Long userId, Staff staff) {
+    public StaffProfileDTO staffToDTO(Long userId, Staff staff,Baan baan) {
+        BaanDTO baanDTO = BaanDTO.builder()
+                .baan_id(baan.getId())
+                .baan_name(baan.getTitle())
+                .build();
         return StaffProfileDTO.builder()
                 .profileType(PROFILETYPE.STAFF.toString())
                 .userId(userId)
+                .baan(baanDTO)
+                .gender(staff.getGender())
                 .name(staff.getName())
                 .surname(staff.getSurname())
                 .nickname(staff.getNickname())
@@ -84,10 +98,10 @@ public class UserProfileService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         if (user.getProfileType().equals(PROFILETYPE.CAMPER)) {
             Camper camper = user.getCamper();
-            return camperToDTO(userId, camper);
+            return camperToDTO(userId, camper,camper.getBaan());
         } else if (user.getProfileType().equals(PROFILETYPE.STAFF)) {
             Staff staff = user.getStaff();
-            return staffToDTO(userId, staff);
+            return staffToDTO(userId, staff,staff.getBaan());
         } else  {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid user profile");
         }
@@ -104,7 +118,7 @@ public class UserProfileService {
             camper.setParentRelation(dto.parentRelation());
             camper.setSchool(dto.school());
             Camper updateCamper = camperRepository.save(camper);
-            return camperToDTO(user_id, updateCamper);
+            return camperToDTO(user_id, updateCamper,updateCamper.getBaan());
 
         } else if (user.getProfileType().equals(PROFILETYPE.STAFF)) {
             Staff staff = user.getStaff();
@@ -112,7 +126,7 @@ public class UserProfileService {
             staff.setContactEmail(dto.contactEmail());
             staff.setContactTel(dto.contactTel());
             Staff updateStaff = staffRepository.save(staff);
-            return staffToDTO(user_id, updateStaff);
+            return staffToDTO(user_id, updateStaff,updateStaff.getBaan());
 
         } else {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid user profile");
@@ -176,10 +190,10 @@ public class UserProfileService {
 
         if (baanId == null) {
             return camperRepository.findCampersBySearchString(searchString, pageable)
-                    .map(camper -> camperToDTO(camper.getId(), camper));
+                    .map(camper -> camperToDTO(camper.getId(), camper,camper.getBaan()));
         }
         return camperRepository.findCampersByBaanIdAndSearchString(baanId, searchString, pageable)
-                .map(camper -> camperToDTO(camper.getId(), camper));
+                .map(camper -> camperToDTO(camper.getId(), camper, camper.getBaan()));
     }
 
     public Page<UserProfileResponseDTO> findStaffs(Long baanId, String searchString, String sortBy, String sortByOrder, int page, int limit) {
@@ -207,9 +221,9 @@ public class UserProfileService {
 
         if (baanId == null) {
             return staffRepository.findStaffsBySearchString(searchString, pageable)
-                    .map(staff -> staffToDTO(staff.getId(), staff));
+                    .map(staff -> staffToDTO(staff.getId(), staff, staff.getBaan()));
         }
         return staffRepository.findStaffsByBaanIdAndSearchString(baanId, searchString, pageable)
-                .map(staff -> staffToDTO(staff.getId(), staff));
+                .map(staff -> staffToDTO(staff.getId(), staff, staff.getBaan()));
     }
 }

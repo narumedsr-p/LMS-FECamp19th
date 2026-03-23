@@ -54,6 +54,9 @@ public class Camper extends BaseEntity {
     @OneToMany(mappedBy = "camper")
     private List<RemarkVisitTime> remarkVisitTimes;
 
+    @Column(name = "gender")
+    private String gender;
+
     @Column(name = "name")
     private String name;
 

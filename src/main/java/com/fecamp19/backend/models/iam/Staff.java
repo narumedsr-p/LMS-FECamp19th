@@ -59,6 +59,9 @@ public class Staff extends BaseEntity {
     @OneToMany(mappedBy = "staff")
     private List<ClassroomStaff> classroomStaffs;
 
+    @Column(name = "gender")
+    private String gender;
+
     @Column(name = "name")
     private String name;
 

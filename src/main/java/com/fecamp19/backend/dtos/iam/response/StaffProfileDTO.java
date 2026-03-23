@@ -6,6 +6,8 @@ import lombok.Builder;
 public record StaffProfileDTO (
         String profileType,
         Long userId,
+        BaanDTO baan,
+        String gender,
         String name,
         String surname,
         String nickname,
