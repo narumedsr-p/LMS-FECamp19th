@@ -68,6 +68,8 @@ public class UserProfileController {
                 .data(result.getContent())
                 .meta(Map.of(
                         "totalItems", result.getTotalElements(),
+                        "limit", result.getSize(),
+                        "totalPages", result.getTotalPages(),
                         "currentPage", result.getNumber() + 1
                 ))
                 .build()
@@ -89,6 +91,8 @@ public class UserProfileController {
                 .data(result.getContent())
                 .meta(Map.of(
                         "totalItems", result.getTotalElements(),
+                        "limit", result.getSize(),
+                        "totalPages", result.getTotalPages(),
                         "currentPage", result.getNumber() + 1
                 ))
                 .build()

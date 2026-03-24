@@ -10,7 +10,11 @@ README
 
 ### Setup Instructions
 
-1.  Bashdocker compose up -d --build
+1.  run docker
+
+    ```bash
+    Bash docker compose up -d --build
+    ```
     
 2.  **Development Configuration:**
     
@@ -18,8 +22,12 @@ README
         
     *   **Database Host:** Use db-fecamp (the container name in compose.yaml) instead of localhost or db.
         
-3.  Bash ./mvnw cleanspring-boot:run
-    Note: On the first run, Hibernate will automatically create all tables except for the session tables._
+3.  run spring boot
+
+     ```bash
+    Bash ./mvnw clean spring-boot:run
+    ```
+       Note: On the first run, Hibernate will automatically create all tables except for the session tables._
     
 4.  **Initialize Session Tables:**Spring Boot 4.0.1 may not automatically generate the session schema. Manually execute session\_sql.sql to create the following tables:
     
