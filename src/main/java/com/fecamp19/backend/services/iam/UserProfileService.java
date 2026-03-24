@@ -12,6 +12,7 @@ import com.fecamp19.backend.repositories.classroom.BaanRepository;
 import com.fecamp19.backend.repositories.iam.CamperRepository;
 import com.fecamp19.backend.repositories.iam.StaffRepository;
 import com.fecamp19.backend.repositories.iam.UserRepository;
+import com.fecamp19.backend.repositories.interaction.RemarkRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Page;
@@ -23,6 +24,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class UserProfileService {
@@ -41,7 +46,14 @@ public class UserProfileService {
     @Autowired
     private AuthenticationManager authenticationManager;
 
+    @Autowired
+    private RemarkRepository remarkRepository;
+
     public CamperProfileDTO camperToDTO(Long userId, Camper camper, Baan baan) {
+        return camperToDTO(userId, camper, baan, remarkRepository.countByCamper_Id(camper.getId()));
+    }
+
+    private CamperProfileDTO camperToDTO(Long userId, Camper camper, Baan baan, long totalRemarks) {
         BaanDTO baanDTO = BaanDTO.builder()
                 .baan_id(baan.getId())
                 .baan_name(baan.getTitle())
@@ -65,7 +77,21 @@ public class UserProfileService {
                 .foodInfo(camper.getFoodInfo())
                 .shirtSize(camper.getShirtSize())
                 .certificate(camper.getCertificate())
+                .totalRemarks(totalRemarks)
                 .build();
+    }
+
+    private Map<Long, Long> remarkCountsByCamperId(List<Camper> campers) {
+        if (campers.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> camperIds = campers.stream().map(Camper::getId).toList();
+        List<Object[]> rows = remarkRepository.countGroupedByCamperIdIn(camperIds);
+        Map<Long, Long> counts = HashMap.newHashMap(rows.size());
+        for (Object[] row : rows) {
+            counts.put((Long) row[0], ((Number) row[1]).longValue());
+        }
+        return counts;
     }
 
     public StaffProfileDTO staffToDTO(Long userId, Staff staff,Baan baan) {
@@ -187,12 +213,16 @@ public class UserProfileService {
         searchString = searchString == null ? "" : searchString.trim();
         Pageable pageable = PageRequest.of(page, limit, sort);
 
-        if (baanId == null) {
-            return camperRepository.findCampersBySearchString(searchString, pageable)
-                    .map(camper -> camperToDTO(camper.getId(), camper,camper.getBaan()));
-        }
-        return camperRepository.findCampersByBaanIdAndSearchString(baanId, searchString, pageable)
-                .map(camper -> camperToDTO(camper.getId(), camper, camper.getBaan()));
+        Page<Camper> camperPage = baanId == null
+                ? camperRepository.findCampersBySearchString(searchString, pageable)
+                : camperRepository.findCampersByBaanIdAndSearchString(baanId, searchString, pageable);
+        Map<Long, Long> remarkCounts = remarkCountsByCamperId(camperPage.getContent());
+        return camperPage.map(camper -> camperToDTO(
+                camper.getId(),
+                camper,
+                camper.getBaan(),
+                remarkCounts.getOrDefault(camper.getId(), 0L)
+        ));
     }
 
     public Page<UserProfileResponseDTO> findStaffs(Long baanId, String searchString, String sortBy, String sortByOrder, int page, int limit) {
