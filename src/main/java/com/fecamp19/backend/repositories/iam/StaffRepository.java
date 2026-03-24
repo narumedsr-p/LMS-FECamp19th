@@ -17,7 +17,7 @@ public interface StaffRepository extends JpaRepository<Staff, Long> {
             FROM Staff s
             WHERE
               (:searchString IS NULL OR :searchString = '' OR
-                LOWER(CONCAT(CONCAT(COALESCE(c.nickname,''), ' '), CONCAT(CONCAT(COALESCE(c.name,''), ' '), COALESCE(c.surname,''))))
+                LOWER(CONCAT(CONCAT(COALESCE(s.nickname,''), ' '), CONCAT(CONCAT(COALESCE(s.name,''), ' '), COALESCE(s.surname,''))))
                   LIKE LOWER(CONCAT('%', :searchString, '%'))
               )
             """)
@@ -33,7 +33,7 @@ public interface StaffRepository extends JpaRepository<Staff, Long> {
               s.baan.id = :baanId
               AND (
                 :searchString IS NULL OR :searchString = '' OR
-                LOWER(CONCAT(CONCAT(COALESCE(c.nickname,''), ' '), CONCAT(CONCAT(COALESCE(c.name,''), ' '), COALESCE(c.surname,''))))
+                LOWER(CONCAT(CONCAT(COALESCE(s.nickname,''), ' '), CONCAT(CONCAT(COALESCE(s.name,''), ' '), COALESCE(s.surname,''))))
                   LIKE LOWER(CONCAT('%', :searchString, '%'))
               )
             """)

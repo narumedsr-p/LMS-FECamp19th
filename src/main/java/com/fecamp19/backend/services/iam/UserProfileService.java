@@ -170,10 +170,10 @@ public class UserProfileService {
             case "surname" -> "surname";
             case "nickname" -> "nickname";
             case "school" -> "school";
-            case "userid" -> "user_id";
+            case "userid" -> "user.id";
             default -> throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid sortBy. Allowed values: name, surname, nickname, school, userid"
+                    "Invalid sortBy. Allowed values: name, surname, nickname, school, userId"
             );
         };
 
@@ -181,8 +181,8 @@ public class UserProfileService {
         limit = Math.max(limit, 1);
 
         Sort sort = "desc".equalsIgnoreCase(sortByOrder)
-                ? Sort.by(sortBy).descending().and(Sort.by("user_id").descending())
-                : Sort.by(sortBy).ascending().and(Sort.by("user_id").ascending());
+                ? Sort.by(sortBy).descending().and(Sort.by("user.id").descending())
+                : Sort.by(sortBy).ascending().and(Sort.by("user.id").ascending());
 
         searchString = searchString == null ? "" : searchString.trim();
         Pageable pageable = PageRequest.of(page, limit, sort);
@@ -200,10 +200,10 @@ public class UserProfileService {
             case "name" -> "name";
             case "surname" -> "surname";
             case "nickname" -> "nickname";
-            case "userid" -> "user_id";
+            case "userid" -> "user.id";
             default -> throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid sortBy. Allowed values: name, surname, nickname, userid"
+                    "Invalid sortBy. Allowed values: name, surname, nickname, userId"
             );
         };
 
@@ -211,8 +211,8 @@ public class UserProfileService {
         limit = Math.max(limit, 1);
 
         Sort sort = "desc".equalsIgnoreCase(sortByOrder)
-                ? Sort.by(sortBy).descending().and(Sort.by("user_id").descending())
-                : Sort.by(sortBy).ascending().and(Sort.by("user_id").ascending());
+                ? Sort.by(sortBy).descending().and(Sort.by("user.id").descending())
+                : Sort.by(sortBy).ascending().and(Sort.by("user.id").ascending());
 
         searchString = searchString == null ? "" : searchString.trim();
         Pageable pageable = PageRequest.of(page, limit, sort);
