@@ -46,6 +46,7 @@ public class RemarkService {
             remark.getId(),
             remark.getStaff().getId(),
             remark.getCamper().getId(),
+            remark.getStaff().getNickname(),
             remark.getNote(),
             remark.getCreatedAt().toString()
         );
