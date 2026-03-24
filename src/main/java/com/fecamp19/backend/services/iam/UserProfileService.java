@@ -165,25 +165,24 @@ public class UserProfileService {
     }
 
     public Page<UserProfileResponseDTO> findCampers(Long baanId, String searchString, String sortBy, String sortByOrder, int page, int limit) {
-        sortBy = sortBy.toLowerCase();
-        if(!(
-                sortBy.equals("name") ||
-                sortBy.equals("surname") ||
-                sortBy.equals("nickname") ||
-                sortBy.equals("school")
-        )) {
-            throw new ResponseStatusException(
+        sortBy = switch (sortBy.toLowerCase()) {
+            case "name" -> "name";
+            case "surname" -> "surname";
+            case "nickname" -> "nickname";
+            case "school" -> "school";
+            case "userid" -> "user_id";
+            default -> throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid sortBy. Allowed values: name, surname, nickname, school"
+                    "Invalid sortBy. Allowed values: name, surname, nickname, school, userid"
             );
-        }
+        };
 
         page = Math.max(page, 0);
         limit = Math.max(limit, 1);
 
         Sort sort = "desc".equalsIgnoreCase(sortByOrder)
-                ? Sort.by(sortBy).descending()
-                : Sort.by(sortBy).ascending();
+                ? Sort.by(sortBy).descending().and(Sort.by("user_id").descending())
+                : Sort.by(sortBy).ascending().and(Sort.by("user_id").ascending());
 
         searchString = searchString == null ? "" : searchString.trim();
         Pageable pageable = PageRequest.of(page, limit, sort);
@@ -197,24 +196,23 @@ public class UserProfileService {
     }
 
     public Page<UserProfileResponseDTO> findStaffs(Long baanId, String searchString, String sortBy, String sortByOrder, int page, int limit) {
-        sortBy = sortBy.toLowerCase();
-        if(!(
-                sortBy.equals("name") ||
-                sortBy.equals("surname") ||
-                sortBy.equals("nickname")
-        )) {
-            throw new ResponseStatusException(
+        sortBy = switch (sortBy.toLowerCase()) {
+            case "name" -> "name";
+            case "surname" -> "surname";
+            case "nickname" -> "nickname";
+            case "userid" -> "user_id";
+            default -> throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid sortBy. Allowed values: name, surname, nickname"
+                    "Invalid sortBy. Allowed values: name, surname, nickname, userid"
             );
-        }
+        };
 
         page = Math.max(page, 0);
         limit = Math.max(limit, 1);
 
         Sort sort = "desc".equalsIgnoreCase(sortByOrder)
-                ? Sort.by(sortBy).descending()
-                : Sort.by(sortBy).ascending();
+                ? Sort.by(sortBy).descending().and(Sort.by("user_id").descending())
+                : Sort.by(sortBy).ascending().and(Sort.by("user_id").ascending());
 
         searchString = searchString == null ? "" : searchString.trim();
         Pageable pageable = PageRequest.of(page, limit, sort);

@@ -57,7 +57,7 @@ public class UserProfileController {
     public ResponseEntity<ApiResponse<List<UserProfileResponseDTO>>> findCampers(
             @RequestParam(required = false) Long baanId,
             @RequestParam(defaultValue = "") String searchString,
-            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "userId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortByOrder,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int limit
@@ -80,7 +80,7 @@ public class UserProfileController {
     public ResponseEntity<ApiResponse<List<UserProfileResponseDTO>>> findStaffs(
             @RequestParam(required = false) Long baanId,
             @RequestParam(defaultValue = "") String searchString,
-            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "userId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortByOrder,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int limit

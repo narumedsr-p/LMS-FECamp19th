@@ -18,7 +18,7 @@ public interface CamperRepository extends JpaRepository<Camper, Long> {
             FROM Camper c
             WHERE
               (:searchString IS NULL OR :searchString = '' OR
-                LOWER(CONCAT(CONCAT(COALESCE(c.name,''), ' '), COALESCE(c.surname,'')))
+                LOWER(CONCAT(CONCAT(COALESCE(c.nickname,''), ' '), CONCAT(CONCAT(COALESCE(c.name,''), ' '), COALESCE(c.surname,''))))
                   LIKE LOWER(CONCAT('%', :searchString, '%'))
               )
             """)
@@ -34,7 +34,7 @@ public interface CamperRepository extends JpaRepository<Camper, Long> {
               c.baan.id = :baanId
               AND (
                 :searchString IS NULL OR :searchString = '' OR
-                LOWER(CONCAT(CONCAT(COALESCE(c.name,''), ' '), COALESCE(c.surname,'')))
+                LOWER(CONCAT(CONCAT(COALESCE(c.nickname,''), ' '), CONCAT(CONCAT(COALESCE(c.name,''), ' '), COALESCE(c.surname,''))))
                   LIKE LOWER(CONCAT('%', :searchString, '%'))
               )
             """)
