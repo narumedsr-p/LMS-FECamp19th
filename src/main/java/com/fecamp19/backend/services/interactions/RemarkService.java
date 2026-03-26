@@ -13,7 +13,9 @@ import com.fecamp19.backend.dtos.interactions.request.CreateRemarkRequestDTO;
 import com.fecamp19.backend.dtos.interactions.request.GetAllRemarkQueryDTO;
 import com.fecamp19.backend.dtos.interactions.response.CreateRemarkResponseDTO;
 import com.fecamp19.backend.dtos.interactions.response.GetAllRemarkResponseDTO;
+import com.fecamp19.backend.dtos.interactions.response.GetCountRemarkResponseDTO;
 import com.fecamp19.backend.dtos.interactions.response.UpsertRemarkVisitTimeResponseDTO;
+import com.fecamp19.backend.dtos.interactions.utils.CountRemarkResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.RemarkResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.RemarkVisitTimeDTO;
 import com.fecamp19.backend.models.iam.Camper;
@@ -79,6 +81,20 @@ public class RemarkService {
             remarks.sort((r1, r2) -> r2.getCreatedAt().compareTo(r1.getCreatedAt()));
         }
         return new GetAllRemarkResponseDTO("success", remarks.stream().map(this::convertRemarkToDTO).toList());
+    }
+
+    public GetCountRemarkResponseDTO countRemarks(Long userId, Long camperId) throws ResponseStatusException {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
+        
+        Staff staff = staffRepository.findById(userId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User does not have permission to access remarks."));
+
+        Camper camper = camperRepository.findById(camperId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid camper id."));
+
+        List<Remark> remarks = remarkRepository.findAllByCamperId(camperId);
+        return new GetCountRemarkResponseDTO("success", new CountRemarkResponseDTO(camperId, (long)remarks.size()));
     }
 
     public CreateRemarkResponseDTO createRemark(Long userId, Long camperId, CreateRemarkRequestDTO dto) throws ResponseStatusException {

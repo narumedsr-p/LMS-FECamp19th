@@ -16,10 +16,12 @@ import com.fecamp19.backend.dtos.interactions.request.CreateRemarkRequestDTO;
 import com.fecamp19.backend.dtos.interactions.request.GetAllRemarkQueryDTO;
 import com.fecamp19.backend.dtos.interactions.response.CreateRemarkResponseDTO;
 import com.fecamp19.backend.dtos.interactions.response.GetAllRemarkResponseDTO;
+import com.fecamp19.backend.dtos.interactions.response.GetCountRemarkResponseDTO;
 import com.fecamp19.backend.dtos.interactions.response.UpsertRemarkVisitTimeResponseDTO;
 import com.fecamp19.backend.services.interactions.RemarkService;
 
 import jakarta.validation.Valid;
+
 
 
 @RestController
@@ -37,6 +39,17 @@ public class RemarkController {
         GetAllRemarkResponseDTO result = remarkService.getAllRemarks(userId, camperId, query);
         return ResponseEntity.status(200).body(result);
     }
+
+    @GetMapping("/api/v1/campers/{camperId}/count-remarks")
+    public ResponseEntity<GetCountRemarkResponseDTO> getCountRemarks(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @Valid @PathVariable("camperId") Long camperId
+    ) {
+        Long userId = principal.id();
+        GetCountRemarkResponseDTO result = remarkService.countRemarks(userId, camperId);
+        return ResponseEntity.status(200).body(result);
+    }
+    
 
     @PostMapping("/api/v1/campers/{camperId}/remarks")
     public ResponseEntity<CreateRemarkResponseDTO> createRemark(
