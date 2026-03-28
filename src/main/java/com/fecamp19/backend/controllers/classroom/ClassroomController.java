@@ -1,8 +1,11 @@
 package com.fecamp19.backend.controllers.classroom;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.fecamp19.backend.dtos.classroom.ClassroomDTOMapper;
+import com.fecamp19.backend.dtos.classroom.response.SubjectClassroomResponseDTO;
+import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.classroom.Classroom;
 import com.fecamp19.backend.models.iam.Staff;
 import org.springframework.http.HttpStatus;
@@ -105,5 +108,21 @@ public class ClassroomController {
     ) {
         classroomService.deleteClassroom(classId);
         return ResponseEntity.noContent().build(); // 204 No content
+    }
+
+    // 2.14 Find Classrooms by Subject
+    // GET /api/v1/classrooms/subject
+    @GetMapping("/classrooms/subject")
+    public ResponseEntity<ApiResponse<List<SubjectClassroomResponseDTO>>> findClassroomsBySubject(
+            @RequestParam(required = false) List<SUBJECT> subjects
+    ) {
+        if (subjects == null) {
+            subjects = new ArrayList<>();
+        }
+        List<SubjectClassroomResponseDTO> result = classroomService.findClassroomsBySubjects(subjects);
+        return ResponseEntity.ok(new ApiResponse<>(
+                "success",
+                result
+        ));
     }
 }

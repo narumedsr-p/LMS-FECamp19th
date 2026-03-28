@@ -1,7 +1,12 @@
 package com.fecamp19.backend.services.classroom;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
+import com.fecamp19.backend.dtos.classroom.ClassroomDTOMapper;
+import com.fecamp19.backend.dtos.classroom.response.SubjectClassroomResponseDTO;
+import com.fecamp19.backend.models.classroom.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -10,10 +15,6 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fecamp19.backend.enums.SUBJECT;
-import com.fecamp19.backend.models.classroom.Baan;
-import com.fecamp19.backend.models.classroom.Classroom;
-import com.fecamp19.backend.models.classroom.ClassroomStaff;
-import com.fecamp19.backend.models.classroom.ClassroomStaffPK;
 import com.fecamp19.backend.models.iam.Staff;
 import com.fecamp19.backend.repositories.classroom.BaanRepository;
 import com.fecamp19.backend.repositories.classroom.ClassroomRepository;
@@ -59,6 +60,18 @@ public class ClassroomService {
         });
 
         return classrooms;
+    }
+
+    public List<SubjectClassroomResponseDTO> findClassroomsBySubjects(List<SUBJECT> subjects) {
+        if (subjects.isEmpty()) {
+            subjects = Arrays.asList(SUBJECT.values());
+        }
+        List<SubjectClassroomResponseDTO> result = new ArrayList<>();
+        for (SUBJECT subject : subjects) {
+            List<SubjectClassroomDetail> details = classroomRepository.findBySubject(subject);
+            result.add(ClassroomDTOMapper.subjectClassroomResponseDTO(subject, details));
+        }
+        return result;
     }
 
     public Classroom createClassroom(Long baanId, SUBJECT subject) {

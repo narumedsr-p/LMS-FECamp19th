@@ -1,6 +1,7 @@
 package com.fecamp19.backend.dtos.classroom;
 
 import com.fecamp19.backend.dtos.classroom.response.*;
+import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.classroom.*;
 import com.fecamp19.backend.models.iam.Staff;
 
@@ -83,5 +84,15 @@ public class ClassroomDTOMapper {
 
     public static List<AnnouncementResponseDTO> toAnnouncementResponseList(List<Announcement> announcements){
         return announcements.stream().map(ClassroomDTOMapper::toAnnouncementResponse).toList();
+    }
+
+    public static SubjectClassroomResponseDTO subjectClassroomResponseDTO(SUBJECT subject, List<SubjectClassroomDetail> details) {
+        List<SubjectClassroomResponseDTO.Classroom> classrooms = details.stream()
+                .map(d -> new SubjectClassroomResponseDTO.Classroom(
+                        d.getClassId(),
+                        d.getBaanId(),
+                        d.getBaanTitle()))
+                .toList();
+        return new SubjectClassroomResponseDTO(subject, classrooms);
     }
 }
