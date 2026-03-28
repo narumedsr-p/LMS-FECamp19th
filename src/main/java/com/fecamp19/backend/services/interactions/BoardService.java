@@ -23,6 +23,8 @@ import com.fecamp19.backend.models.interaction.Board;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import com.fecamp19.backend.repositories.interaction.BoardRepository;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class BoardService {
     @Autowired
@@ -36,6 +38,8 @@ public class BoardService {
                 board.getSubject().toString(),
                 board.getTopic(),
                 board.getDescription(),
+                board.getCreator() != null ? (board.getCreator().getCamper() != null ? board.getCreator().getCamper().getName() : (board.getCreator().getStaff() != null ? board.getCreator().getStaff().getName() : null)) : null,
+                board.getCreator() != null ? (board.getCreator().getCamper() != null ? board.getCreator().getCamper().getSurname() : (board.getCreator().getStaff() != null ? board.getCreator().getStaff().getSurname() : null)) : null,
                 board.getResolved(),
                 // board.getCreator() != null ? board.getCreator().getId() : null,
                 board.getCreator() != null ? board.getCreator().getId().equals(userId) : false, // required by frontend
@@ -64,6 +68,7 @@ public class BoardService {
         return  boardRepository.findByCreatorIdAndResolved(userId, resolved, pageable);
     }
 
+    @Transactional
     public GetAllBoardResponseDTO getAllBoardByQuery(Long userId,GetAllBoard_ConversationQueryDTO dto) {
         try {
             Page<Board> boardPage;

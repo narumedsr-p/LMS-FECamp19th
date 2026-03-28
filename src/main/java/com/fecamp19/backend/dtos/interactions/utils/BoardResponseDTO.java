@@ -5,6 +5,8 @@ public record BoardResponseDTO (
         String subject,
         String topic,
         String description,
+        String firstname, // required by frontend
+        String lastname, // required by frontend
         boolean resolved,
         // Long creator_id,
         boolean isOwner, // required by frontend
