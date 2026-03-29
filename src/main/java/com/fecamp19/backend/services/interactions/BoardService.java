@@ -17,11 +17,16 @@ import com.fecamp19.backend.dtos.interactions.request.UpdateBoardRequestDTO;
 import com.fecamp19.backend.dtos.interactions.response.CRU_BoardResponseDTO;
 import com.fecamp19.backend.dtos.interactions.response.GetAllBoardResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.BoardResponseDTO;
+import com.fecamp19.backend.dtos.interactions.utils.ConversationResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.MetaDTO;
 import com.fecamp19.backend.models.iam.User;
 import com.fecamp19.backend.models.interaction.Board;
+import com.fecamp19.backend.models.interaction.Conversation;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import com.fecamp19.backend.repositories.interaction.BoardRepository;
+import com.fecamp19.backend.repositories.interaction.ConversationRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class BoardService {
@@ -29,14 +34,46 @@ public class BoardService {
     private BoardRepository boardRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private ConversationRepository conversationRepository;
 
     private BoardResponseDTO convertBoardToDTO(Board board, Long userId) {
+        Pageable pageable_first = PageRequest.of(0, 1, Sort.Direction.ASC, "createdAt");
+        Pageable pageable_latest = PageRequest.of(0, 1, Sort.Direction.DESC, "createdAt");
+        List<Conversation> f = conversationRepository.findByBoardId(board.getId(), pageable_first).toList();
+        List<Conversation> l = conversationRepository.findByBoardId(board.getId(), pageable_latest).toList();
+        Conversation first = f.isEmpty()? null : conversationRepository.findByBoardId(board.getId(), pageable_first).toList().get(0);
+        Conversation latest = l.isEmpty() ? null : conversationRepository.findByBoardId(board.getId(), pageable_latest).toList().get(0);
+
+        ConversationResponseDTO firstCon = first != null ? new ConversationResponseDTO(
+                        first.getId(),
+                        first.getMessage(),
+                        first.getUser() != null ? new ConversationResponseDTO.AuthorDTO((first.getUser().getCamper() != null ? first.getUser().getCamper().getName() : first.getUser().getStaff().getName()),
+                        first.getUser().getProfileType().toString()) : null,
+                        first.getId().equals(userId),
+                        first.getCreatedAt().toString(),
+                        first.getUpdatedAt().toString()
+                    ) : null;
+        
+        ConversationResponseDTO latestCon = latest != null ? new ConversationResponseDTO(
+                        latest.getId(),
+                        latest.getMessage(),
+                        latest.getUser() != null ? new ConversationResponseDTO.AuthorDTO((latest.getUser().getCamper() != null ? latest.getUser().getCamper().getName() : latest.getUser().getStaff().getName()), latest.getUser().getProfileType().toString()) : null,
+                        latest.getId().equals(userId),
+                        latest.getCreatedAt().toString(),
+                        latest.getUpdatedAt().toString()
+                    ) : null;
+
         return new BoardResponseDTO(
                 board.getId(),
                 board.getSubject().toString(),
                 board.getTopic(),
                 board.getDescription(),
-                board.getResolved(),
+                board.getCreator() != null ? (board.getCreator().getCamper() != null ? board.getCreator().getCamper().getName() : (board.getCreator().getStaff() != null ? board.getCreator().getStaff().getName() : null)) : null,
+                board.getCreator() != null ? (board.getCreator().getCamper() != null ? board.getCreator().getCamper().getSurname() : (board.getCreator().getStaff() != null ? board.getCreator().getStaff().getSurname() : null)) : null,
+                firstCon,
+                latestCon,
+                board.getResolved() != null ? board.getResolved() : false,
                 // board.getCreator() != null ? board.getCreator().getId() : null,
                 board.getCreator() != null ? board.getCreator().getId().equals(userId) : false, // required by frontend
                 board.getCreatedAt().toString(),
@@ -64,6 +101,7 @@ public class BoardService {
         return  boardRepository.findByCreatorIdAndResolved(userId, resolved, pageable);
     }
 
+    @Transactional
     public GetAllBoardResponseDTO getAllBoardByQuery(Long userId,GetAllBoard_ConversationQueryDTO dto) {
         try {
             Page<Board> boardPage;
