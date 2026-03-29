@@ -7,6 +7,8 @@ public record BoardResponseDTO (
         String description,
         String firstname, // required by frontend
         String lastname, // required by frontend
+        ConversationResponseDTO firstMessage,
+        ConversationResponseDTO lastestMessage,
         boolean resolved,
         // Long creator_id,
         boolean isOwner, // required by frontend
