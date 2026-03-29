@@ -55,6 +55,7 @@ public class UserProfileController {
 
     @GetMapping("/api/v1/campers")
     public ResponseEntity<ApiResponse<List<UserProfileResponseDTO>>> findCampers(
+            @AuthenticationPrincipal UserPrincipal principal,
             @RequestParam(required = false) Long baanId,
             @RequestParam(defaultValue = "") String searchString,
             @RequestParam(defaultValue = "userId") String sortBy,
@@ -62,7 +63,8 @@ public class UserProfileController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int limit
     ) {
-        Page<UserProfileResponseDTO> result = userProfileService.findCampers(baanId, searchString, sortBy, sortByOrder, page - 1, limit);
+        Page<UserProfileResponseDTO> result = userProfileService.findCampers(
+                principal.id(), baanId, searchString, sortBy, sortByOrder, page - 1, limit);
         return ResponseEntity.ok(ApiResponse.<List<UserProfileResponseDTO>>builder()
                 .status("success")
                 .data(result.getContent())
