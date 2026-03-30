@@ -29,6 +29,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 
 @Service
@@ -238,7 +239,15 @@ public class UserProfileService {
         ));
     }
 
-    public Page<UserProfileResponseDTO> findStaffs(Long baanId, String searchString, String sortBy, String sortByOrder, int page, int limit) {
+    public Page<UserProfileResponseDTO> findStaffs(
+            List<Long> baanIds,
+            List<String> roleNames,
+            String searchString,
+            String sortBy,
+            String sortByOrder,
+            int page,
+            int limit
+    ) {
         sortBy = switch (sortBy.toLowerCase()) {
             case "name" -> "name";
             case "surname" -> "surname";
@@ -260,11 +269,32 @@ public class UserProfileService {
         searchString = searchString == null ? "" : searchString.trim();
         Pageable pageable = PageRequest.of(page, limit, sort);
 
-        if (baanId == null) {
+        boolean hasBaanFilter = baanIds != null && !baanIds.isEmpty();
+        List<String> normalizedRoleNames = roleNames == null ? null :
+                roleNames.stream()
+                        .filter(Objects::nonNull)
+                        .map(String::trim)
+                        .filter(s -> !s.isEmpty())
+                        .map(String::toLowerCase)
+                        .toList();
+        boolean hasRoleFilter = normalizedRoleNames != null && !normalizedRoleNames.isEmpty();
+
+        if (!hasBaanFilter && !hasRoleFilter) {
             return staffRepository.findStaffsBySearchString(searchString, pageable)
                     .map(staff -> staffToDTO(staff.getId(), staff, staff.getBaan()));
         }
-        return staffRepository.findStaffsByBaanIdAndSearchString(baanId, searchString, pageable)
+
+        if (hasBaanFilter && !hasRoleFilter) {
+            return staffRepository.findStaffsByBaanIdsAndSearchString(baanIds, searchString, pageable)
+                    .map(staff -> staffToDTO(staff.getId(), staff, staff.getBaan()));
+        }
+
+        if (!hasBaanFilter) {
+            return staffRepository.findStaffsByRoleNamesAndSearchString(normalizedRoleNames, searchString, pageable)
+                    .map(staff -> staffToDTO(staff.getId(), staff, staff.getBaan()));
+        }
+
+        return staffRepository.findStaffsByBaanIdsAndRoleNamesAndSearchString(baanIds, normalizedRoleNames, searchString, pageable)
                 .map(staff -> staffToDTO(staff.getId(), staff, staff.getBaan()));
     }
 }

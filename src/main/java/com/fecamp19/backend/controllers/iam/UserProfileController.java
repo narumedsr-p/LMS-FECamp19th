@@ -80,14 +80,25 @@ public class UserProfileController {
 
     @GetMapping("/api/v1/staffs")
     public ResponseEntity<ApiResponse<List<UserProfileResponseDTO>>> findStaffs(
-            @RequestParam(required = false) Long baanId,
+            // Supports both `baanId=1&baanId=2` and single `baanId=1` (Spring will treat them as list values)
+            @RequestParam(required = false, name = "baanIds") List<Long> baanIds,
+            // Supports both `role=Board&role=Register` and single `role=Board`
+            @RequestParam(required = false, name = "roles") List<String> roleNames,
             @RequestParam(defaultValue = "") String searchString,
             @RequestParam(defaultValue = "userId") String sortBy,
             @RequestParam(defaultValue = "asc") String sortByOrder,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int limit
     ) {
-        Page<UserProfileResponseDTO> result = userProfileService.findStaffs(baanId, searchString, sortBy, sortByOrder, page - 1, limit);
+        Page<UserProfileResponseDTO> result = userProfileService.findStaffs(
+                baanIds,
+                roleNames,
+                searchString,
+                sortBy,
+                sortByOrder,
+                page - 1,
+                limit
+        );
         return ResponseEntity.ok(ApiResponse.<List<UserProfileResponseDTO>>builder()
                 .status("success")
                 .data(result.getContent())

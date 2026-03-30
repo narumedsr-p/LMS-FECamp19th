@@ -30,15 +30,57 @@ public interface StaffRepository extends JpaRepository<Staff, Long> {
             SELECT s
             FROM Staff s
             WHERE
-              s.baan.id = :baanId
+              s.baan.id IN :baanIds
               AND (
                 :searchString IS NULL OR :searchString = '' OR
-                LOWER(CONCAT(CONCAT(COALESCE(s.nickname,''), ' '), CONCAT(CONCAT(COALESCE(s.name,''), ' '), COALESCE(s.surname,''))))
-                  LIKE LOWER(CONCAT('%', :searchString, '%'))
+                  LOWER(CONCAT(CONCAT(COALESCE(s.nickname,''), ' '), CONCAT(CONCAT(COALESCE(s.name,''), ' '), COALESCE(s.surname,''))))
+                    LIKE LOWER(CONCAT('%', :searchString, '%'))
               )
             """)
-    Page<Staff> findStaffsByBaanIdAndSearchString(
-            @Param("baanId") Long baanId,
+    Page<Staff> findStaffsByBaanIdsAndSearchString(
+            @Param("baanIds") java.util.List<Long> baanIds,
+            @Param("searchString") String searchString,
+            Pageable pageable
+    );
+
+    @Query("""
+            SELECT DISTINCT s
+            FROM Staff s
+            JOIN s.user u
+            JOIN u.roles ur
+            JOIN ur.role r
+            WHERE
+              LOWER(r.roleName) IN :roleNames
+              AND (
+                :searchString IS NULL OR :searchString = '' OR
+                  LOWER(CONCAT(CONCAT(COALESCE(s.nickname,''), ' '), CONCAT(CONCAT(COALESCE(s.name,''), ' '), COALESCE(s.surname,''))))
+                    LIKE LOWER(CONCAT('%', :searchString, '%'))
+              )
+            """)
+    Page<Staff> findStaffsByRoleNamesAndSearchString(
+            @Param("roleNames") java.util.List<String> roleNames,
+            @Param("searchString") String searchString,
+            Pageable pageable
+    );
+
+    @Query("""
+            SELECT DISTINCT s
+            FROM Staff s
+            JOIN s.user u
+            JOIN u.roles ur
+            JOIN ur.role r
+            WHERE
+              s.baan.id IN :baanIds
+              AND LOWER(r.roleName) IN :roleNames
+              AND (
+                :searchString IS NULL OR :searchString = '' OR
+                  LOWER(CONCAT(CONCAT(COALESCE(s.nickname,''), ' '), CONCAT(CONCAT(COALESCE(s.name,''), ' '), COALESCE(s.surname,''))))
+                    LIKE LOWER(CONCAT('%', :searchString, '%'))
+              )
+            """)
+    Page<Staff> findStaffsByBaanIdsAndRoleNamesAndSearchString(
+            @Param("baanIds") java.util.List<Long> baanIds,
+            @Param("roleNames") java.util.List<String> roleNames,
             @Param("searchString") String searchString,
             Pageable pageable
     );
