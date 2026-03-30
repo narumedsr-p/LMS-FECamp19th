@@ -37,6 +37,10 @@ README
     *   SPRING\_SESSION\_ATTRIBUTES
         
 5.  **Testing:**Use Postman or any API client to test endpoints at: http://localhost:8000/api/...
-    
+
+6.  down docker
+    ``` bash
+    docker compose -f docker-compose.yaml -f docker-compose.dev.yaml down
+    ```
 
 **Questions?** Contact **Pao #2 CP**
