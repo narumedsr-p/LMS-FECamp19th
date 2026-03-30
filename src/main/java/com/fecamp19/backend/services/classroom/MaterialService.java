@@ -9,6 +9,8 @@ import com.fecamp19.backend.models.interaction.Board;
 import com.fecamp19.backend.models.interaction.Conversation;
 import com.fecamp19.backend.repositories.classroom.ClassroomRepository;
 import com.fecamp19.backend.repositories.classroom.MaterialRepository;
+import com.fecamp19.backend.services.storage.S3StorageService;
+import com.fecamp19.backend.services.storage.S3UploadResponse;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
@@ -31,45 +33,10 @@ public class MaterialService {
     @Autowired
     private ClassroomRepository classroomRepository;
     @Autowired
-    private S3Client s3Client;
-
-    public static final String BUCKET_NAME = "fecamp19-bucket-materials";
-
-    public String uploadFile(MultipartFile file){
-        String key = System.currentTimeMillis() + "-" + file.getOriginalFilename();
-
-        PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                .bucket(BUCKET_NAME)
-                .key(key)
-                .contentType(file.getContentType())
-                .build();
-
-        try {
-            s3Client.putObject(
-                    putObjectRequest,
-                    RequestBody.fromBytes(file.getBytes())
-            );
-        } catch (IOException e) {
-            throw new FileUploadException("Invalid file");
-        }
-
-        return key;
-    }
-
-    public void deleteFile(String key){
-        DeleteObjectRequest deleteObjectRequest = DeleteObjectRequest.builder()
-                        .bucket(BUCKET_NAME)
-                        .key(key)
-                        .build();
-        s3Client.deleteObject(deleteObjectRequest);
-    }
-
-    public String keyToUrl(String key){
-        return "https://" + BUCKET_NAME + ".s3.ap-southeast-2.amazonaws.com/" + key;
-    }
+    private S3StorageService storageService;
 
     public List<Material> createClassroomMaterial(SUBJECT subject, MultipartFile file, List<Long> baanIds, String title, String description, String fileName){
-        String fileKey = uploadFile(file);
+        S3UploadResponse uploadResponse = storageService.uploadFile(file);
 
         List<Material> materials = baanIds.stream().map(
                 (baanId) -> {
@@ -82,8 +49,8 @@ public class MaterialService {
                             .fileName(fileName)
                             .fileType(FilenameUtils.getExtension(file.getOriginalFilename()))
                             .fileSize((int)file.getSize())
-                            .fileUrl(keyToUrl(fileKey))
-                            .fileKey(fileKey)
+                            .fileUrl(uploadResponse.fileUrl())
+                            .fileKey(uploadResponse.fileKey())
                             .build();
                 }).toList();
 
@@ -91,7 +58,7 @@ public class MaterialService {
     }
 
     public Material createBoardMaterial(Board board, MultipartFile file, String title, String description, String fileName){
-        String fileKey = uploadFile(file);
+        S3UploadResponse uploadResponse = storageService.uploadFile(file);
 
         return materialRepository.save(
                 Material.builder()
@@ -101,14 +68,14 @@ public class MaterialService {
                         .fileName(fileName)
                         .fileType(FilenameUtils.getExtension(file.getOriginalFilename()))
                         .fileSize((int)file.getSize())
-                        .fileUrl(keyToUrl(fileKey))
-                        .fileKey(fileKey)
+                        .fileUrl(uploadResponse.fileUrl())
+                        .fileKey(uploadResponse.fileKey())
                         .build()
         );
     }
 
     public Material createConversationMaterial(Conversation conversation, MultipartFile file, String title, String description, String fileName){
-        String fileKey = uploadFile(file);
+        S3UploadResponse uploadResponse = storageService.uploadFile(file);
 
         return materialRepository.save(
                 Material.builder()
@@ -118,15 +85,17 @@ public class MaterialService {
                         .fileName(fileName)
                         .fileType(FilenameUtils.getExtension(file.getOriginalFilename()))
                         .fileSize((int)file.getSize())
-                        .fileUrl(keyToUrl(fileKey))
-                        .fileKey(fileKey)
+                        .fileUrl(uploadResponse.fileUrl())
+                        .fileKey(uploadResponse.fileKey())
                         .build()
         );
     }
 
     public void deleteMaterial(Long id){
         Material material = findMaterialById(id);
-        deleteFile(material.getFileKey());
+        if (material.getFileKey() != null) {
+            storageService.deleteFile(material.getFileKey());
+        }
         materialRepository.deleteById(id);
     }
 

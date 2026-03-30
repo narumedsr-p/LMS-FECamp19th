@@ -5,18 +5,8 @@ services:
       - POSTGRES_DB=${DB_NAME}
       - POSTGRES_USER=${DB_USERNAME}
       - POSTGRES_PASSWORD=${DB_PASSWORD}
-    ports:
-      - 5432:5432
     volumes:
       - db-data:/var/lib/postgresql
-
-  adminer-fecamp:
-    image: adminer
-    restart: always
-    ports:
-      - 8080:8080
-    depends_on:
-      - db-fecamp
 
 volumes:
   db-data:
