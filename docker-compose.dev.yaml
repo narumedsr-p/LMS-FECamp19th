@@ -16,6 +16,7 @@ services:
     ports:
       - "4566:4566"
     environment:
+      - LOCALSTACK_ACKNOWLEDGE_ACCOUNT_REQUIREMENT=1
       - SERVICES=s3
       - DEFAULT_REGION=ap-southeast-1
       - DEBUG=1

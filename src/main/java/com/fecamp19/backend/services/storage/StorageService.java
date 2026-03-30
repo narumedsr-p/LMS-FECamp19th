@@ -3,5 +3,7 @@ package com.fecamp19.backend.services.storage;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface StorageService {
-    String uploadFile(MultipartFile file);
+    S3UploadResponse uploadFile(MultipartFile file);
+
+    void deleteFile(String fileKey);
 }
