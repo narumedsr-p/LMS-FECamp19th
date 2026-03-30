@@ -44,13 +44,15 @@ public interface StaffRepository extends JpaRepository<Staff, Long> {
     );
 
     @Query("""
-            SELECT DISTINCT s
+            SELECT s
             FROM Staff s
-            JOIN s.user u
-            JOIN u.roles ur
-            JOIN ur.role r
             WHERE
-              LOWER(r.roleName) IN :roleNames
+              EXISTS (
+                SELECT 1
+                FROM UserRole ur
+                WHERE ur.user = s.user
+                  AND LOWER(ur.role.roleName) IN :roleNames
+              )
               AND (
                 :searchString IS NULL OR :searchString = '' OR
                   LOWER(CONCAT(CONCAT(COALESCE(s.nickname,''), ' '), CONCAT(CONCAT(COALESCE(s.name,''), ' '), COALESCE(s.surname,''))))
@@ -64,14 +66,16 @@ public interface StaffRepository extends JpaRepository<Staff, Long> {
     );
 
     @Query("""
-            SELECT DISTINCT s
+            SELECT s
             FROM Staff s
-            JOIN s.user u
-            JOIN u.roles ur
-            JOIN ur.role r
             WHERE
               s.baan.id IN :baanIds
-              AND LOWER(r.roleName) IN :roleNames
+              AND EXISTS (
+                SELECT 1
+                FROM UserRole ur
+                WHERE ur.user = s.user
+                  AND LOWER(ur.role.roleName) IN :roleNames
+              )
               AND (
                 :searchString IS NULL OR :searchString = '' OR
                   LOWER(CONCAT(CONCAT(COALESCE(s.nickname,''), ' '), CONCAT(CONCAT(COALESCE(s.name,''), ' '), COALESCE(s.surname,''))))
