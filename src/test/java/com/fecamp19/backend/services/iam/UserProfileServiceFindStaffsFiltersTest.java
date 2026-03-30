@@ -4,7 +4,7 @@ import com.fecamp19.backend.dtos.iam.response.UserProfileResponseDTO;
 import com.fecamp19.backend.models.classroom.Baan;
 import com.fecamp19.backend.models.iam.Staff;
 import com.fecamp19.backend.repositories.classroom.BaanRepository;
-import com.fecamp19.backend.repositories.classroom.CamperRepository;
+import com.fecamp19.backend.repositories.iam.CamperRepository;
 import com.fecamp19.backend.repositories.iam.StaffRepository;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import com.fecamp19.backend.repositories.interaction.RemarkRepository;
