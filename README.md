@@ -25,7 +25,7 @@ README
 3.  run spring boot
 
      ```bash
-    Bash ./mvnw clean spring-boot:run
+    Bash ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
     ```
        Note: On the first run, Hibernate will automatically create all tables except for the session tables._
     
