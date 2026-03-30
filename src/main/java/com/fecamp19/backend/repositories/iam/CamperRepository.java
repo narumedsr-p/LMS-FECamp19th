@@ -20,7 +20,7 @@ public interface CamperRepository extends JpaRepository<Camper, Long> {
             value = """
                     SELECT c AS camper,
                         (SELECT COUNT(r) FROM Remark r WHERE r.camper.id = c.id) AS totalRemarks,
-                        (SELECT COUNT(r) FROM Remark r WHERE r.camper.id = c.id
+                        (SELECT COUNT(r) FROM Remark r WHERE r.camper.id = c.id AND r.staff.id <> :staffId
                             AND r.createdAt > COALESCE(
                                 (SELECT rvt.visitAt FROM RemarkVisitTime rvt
                                  WHERE rvt.id.camperId = c.id AND rvt.id.staffId = :staffId),
@@ -54,7 +54,7 @@ public interface CamperRepository extends JpaRepository<Camper, Long> {
             value = """
                     SELECT c AS camper,
                         (SELECT COUNT(r) FROM Remark r WHERE r.camper.id = c.id) AS totalRemarks,
-                        (SELECT COUNT(r) FROM Remark r WHERE r.camper.id = c.id
+                        (SELECT COUNT(r) FROM Remark r WHERE r.camper.id = c.id AND r.staff.id <> :staffId
                             AND r.createdAt > COALESCE(
                                 (SELECT rvt.visitAt FROM RemarkVisitTime rvt
                                  WHERE rvt.id.camperId = c.id AND rvt.id.staffId = :staffId),
