@@ -1,5 +1,6 @@
 package com.fecamp19.backend.models.iam;
 
+import com.fecamp19.backend.enums.ROLE;
 import com.fecamp19.backend.models.BaseEntity;
 
 import jakarta.persistence.*;
@@ -23,7 +24,7 @@ import java.util.Set;
 public class Role extends BaseEntity {
 
     @Column(name = "role_name")
-    private String roleName;
+    private ROLE roleName;
 
     @OneToMany(
             mappedBy = "role",
