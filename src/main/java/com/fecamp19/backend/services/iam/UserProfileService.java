@@ -89,28 +89,17 @@ public class UserProfileService {
                 .build();
     }
 
-//    private Map<Long, Long> remarkCountsByCamperId(List<Camper> campers) {
-//        if (campers.isEmpty()) {
-//            return Map.of();
-//        }
-//        List<Long> camperIds = campers.stream().map(Camper::getId).toList();
-//        List<Object[]> rows = remarkRepository.countGroupedByCamperIdIn(camperIds);
-//        Map<Long, Long> counts = HashMap.newHashMap(rows.size());
-//        for (Object[] row : rows) {
-//            counts.put((Long) row[0], ((Number) row[1]).longValue());
-//        }
-//        return counts;
-//    }
-
     public StaffProfileDTO staffToDTO(Long userId, Staff staff,Baan baan) {
-        BaanDTO baanDTO = BaanDTO.builder()
-                .baan_id(baan.getId())
-                .baan_name(baan.getTitle())
-                .build();
-        return StaffProfileDTO.builder()
-                .profileType(PROFILETYPE.STAFF.toString())
+        StaffProfileDTO.StaffProfileDTOBuilder builder = StaffProfileDTO.builder();
+        if (baan != null){
+            BaanDTO baanDTO = BaanDTO.builder()
+                    .baan_id(baan.getId())
+                    .baan_name(baan.getTitle())
+                    .build();
+            builder = builder.baan(baanDTO);
+        }
+        return builder.profileType(PROFILETYPE.STAFF.toString())
                 .userId(userId)
-                .baan(baanDTO)
                 .gender(staff.getGender())
                 .name(staff.getName())
                 .surname(staff.getSurname())

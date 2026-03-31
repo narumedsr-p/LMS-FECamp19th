@@ -30,7 +30,7 @@ public interface StaffRepository extends JpaRepository<Staff, Long> {
             SELECT s
             FROM Staff s
             WHERE
-              s.baan.id IN :baanIds
+              s.baan IS NOT NULL AND s.baan.id IN :baanIds
               AND (
                 :searchString IS NULL OR :searchString = '' OR
                   LOWER(CONCAT(CONCAT(COALESCE(s.nickname,''), ' '), CONCAT(CONCAT(COALESCE(s.name,''), ' '), COALESCE(s.surname,''))))
@@ -69,7 +69,7 @@ public interface StaffRepository extends JpaRepository<Staff, Long> {
             SELECT s
             FROM Staff s
             WHERE
-              s.baan.id IN :baanIds
+              s.baan IS NOT NULL AND s.baan.id IN :baanIds
               AND EXISTS (
                 SELECT 1
                 FROM UserRole ur
