@@ -1,20 +1,19 @@
 package com.fecamp19.backend.controllers.iam;
 
 import com.fecamp19.backend.dtos.ApiResponse;
-import com.fecamp19.backend.dtos.classroom.ClassroomDTOMapper;
-import com.fecamp19.backend.dtos.classroom.response.MaterialResponseDTO;
 import com.fecamp19.backend.dtos.iam.UserPrincipal;
 import com.fecamp19.backend.dtos.iam.request.LinkLineRequestDTO;
 import com.fecamp19.backend.dtos.iam.request.UpdateProfileRequestDTO;
-import com.fecamp19.backend.dtos.iam.response.CamperProfileDTO;
 import com.fecamp19.backend.dtos.iam.response.LinkLineResponseDTO;
 import com.fecamp19.backend.dtos.iam.response.UserProfileResponseDTO;
+import com.fecamp19.backend.models.iam.Staff;
 import com.fecamp19.backend.services.iam.UserProfileService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -63,6 +62,33 @@ public class UserProfileController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int limit
     ) {
+        boolean isAdmin = principal.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        boolean isNurse = principal.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_NURSE".equals(a.getAuthority()));
+        boolean isBaanStaff = principal.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_BAAN_STAFF".equals(a.getAuthority()));
+
+        if (!(isAdmin || isNurse || isBaanStaff)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No permission.");
+        }
+
+        if (isBaanStaff && !isAdmin && !isNurse) {
+            Staff staff = userProfileService.findStaffById(principal.id())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Staff profile not found."));
+
+            if (staff.getBaan() == null) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not assigned to this baan.");
+            }
+            
+            Long staffBaanId = staff.getBaan().getId();
+            if (baanId == null) {
+                baanId = staffBaanId;
+            } else if (!baanId.equals(staffBaanId)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not assigned to this baan.");
+            }
+        }
+
         Page<UserProfileResponseDTO> result = userProfileService.findCampers(
                 principal.id(), baanId, searchString, sortBy, sortByOrder, page - 1, limit);
         return ResponseEntity.ok(ApiResponse.<List<UserProfileResponseDTO>>builder()

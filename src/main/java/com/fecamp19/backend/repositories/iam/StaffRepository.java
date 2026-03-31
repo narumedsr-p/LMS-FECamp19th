@@ -1,5 +1,6 @@
 package com.fecamp19.backend.repositories.iam;
 
+import com.fecamp19.backend.enums.ROLE;
 import com.fecamp19.backend.models.iam.Staff;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -51,7 +52,7 @@ public interface StaffRepository extends JpaRepository<Staff, Long> {
                 SELECT 1
                 FROM UserRole ur
                 WHERE ur.user = s.user
-                  AND LOWER(ur.role.roleName) IN :roleNames
+                  AND ur.role.roleName IN :roleNames
               )
               AND (
                 :searchString IS NULL OR :searchString = '' OR
@@ -60,7 +61,7 @@ public interface StaffRepository extends JpaRepository<Staff, Long> {
               )
             """)
     Page<Staff> findStaffsByRoleNamesAndSearchString(
-            @Param("roleNames") java.util.List<String> roleNames,
+            @Param("roleNames") java.util.List<ROLE> roleNames,
             @Param("searchString") String searchString,
             Pageable pageable
     );
@@ -74,7 +75,7 @@ public interface StaffRepository extends JpaRepository<Staff, Long> {
                 SELECT 1
                 FROM UserRole ur
                 WHERE ur.user = s.user
-                  AND LOWER(ur.role.roleName) IN :roleNames
+                  AND ur.role.roleName IN :roleNames
               )
               AND (
                 :searchString IS NULL OR :searchString = '' OR
@@ -84,7 +85,7 @@ public interface StaffRepository extends JpaRepository<Staff, Long> {
             """)
     Page<Staff> findStaffsByBaanIdsAndRoleNamesAndSearchString(
             @Param("baanIds") java.util.List<Long> baanIds,
-            @Param("roleNames") java.util.List<String> roleNames,
+            @Param("roleNames") java.util.List<ROLE> roleNames,
             @Param("searchString") String searchString,
             Pageable pageable
     );

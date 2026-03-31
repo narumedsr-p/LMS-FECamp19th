@@ -4,6 +4,7 @@ import com.fecamp19.backend.dtos.iam.request.LinkLineRequestDTO;
 import com.fecamp19.backend.dtos.iam.request.UpdateProfileRequestDTO;
 import com.fecamp19.backend.dtos.iam.response.*;
 import com.fecamp19.backend.enums.PROFILETYPE;
+import com.fecamp19.backend.enums.ROLE;
 import com.fecamp19.backend.models.classroom.Baan;
 import com.fecamp19.backend.models.iam.Camper;
 import com.fecamp19.backend.models.iam.CamperWithRemarkCount;
@@ -27,10 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Objects;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class UserProfileService {
@@ -259,12 +257,21 @@ public class UserProfileService {
         Pageable pageable = PageRequest.of(page, limit, sort);
 
         boolean hasBaanFilter = baanIds != null && !baanIds.isEmpty();
-        List<String> normalizedRoleNames = roleNames == null ? null :
+        List<ROLE> normalizedRoleNames = roleNames == null ? null :
                 roleNames.stream()
                         .filter(Objects::nonNull)
                         .map(String::trim)
                         .filter(s -> !s.isEmpty())
-                        .map(String::toLowerCase)
+                        .map(roleName -> {
+                            try {
+                                return ROLE.valueOf(roleName.toUpperCase());
+                            } catch (IllegalArgumentException ex) {
+                                throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Invalid role. Allowed values: " + Arrays.toString(ROLE.values())
+                                );
+                            }
+                        })
                         .toList();
         boolean hasRoleFilter = normalizedRoleNames != null && !normalizedRoleNames.isEmpty();
 
@@ -285,5 +292,9 @@ public class UserProfileService {
 
         return staffRepository.findStaffsByBaanIdsAndRoleNamesAndSearchString(baanIds, normalizedRoleNames, searchString, pageable)
                 .map(staff -> staffToDTO(staff.getId(), staff, staff.getBaan()));
+    }
+
+    public Optional<Staff> findStaffById(Long id) {
+        return staffRepository.findById(id);
     }
 }

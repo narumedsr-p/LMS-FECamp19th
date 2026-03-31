@@ -24,6 +24,7 @@ import java.util.Set;
 public class Role extends BaseEntity {
 
     @Column(name = "role_name")
+    @Enumerated(EnumType.STRING)
     private ROLE roleName;
 
     @OneToMany(
