@@ -1,6 +1,6 @@
 package com.fecamp19.backend.dtos.examination.response;
 
-public record StatisticsVckDto(
+public record StatisticsVckDTO(
         float mean,
         float median,
         float max,

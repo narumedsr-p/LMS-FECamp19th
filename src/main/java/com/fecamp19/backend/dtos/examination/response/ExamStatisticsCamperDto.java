@@ -6,5 +6,5 @@ import com.fecamp19.backend.enums.TESTTYPE;
 public record ExamStatisticsCamperDTO(
         TESTTYPE testType,
         SUBJECT subject,
-        StatisticsCamperDto statistics
+        StatisticsCamperDTO statistics
 ) {}
