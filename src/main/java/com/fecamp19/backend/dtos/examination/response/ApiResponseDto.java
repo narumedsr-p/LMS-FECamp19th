@@ -1,6 +1,6 @@
 package com.fecamp19.backend.dtos.examination.response;
 
-public record ApiResponseDto(
+public record ApiResponseDTO(
         String status,
         String message
 ) {}
