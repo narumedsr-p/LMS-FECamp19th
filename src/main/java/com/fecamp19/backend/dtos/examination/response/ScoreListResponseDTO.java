@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.fecamp19.backend.enums.TESTTYPE;
 
-public record ScoreListResponseCamperDto(
+public record ScoreListResponseDTO(
         TESTTYPE testType,
-        List<ScoreResponseDto> scores
+        List<ScoreResponseDTO> scores
 ) {}

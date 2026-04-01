@@ -5,7 +5,7 @@ import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.enums.TESTTYPE;
 import com.fecamp19.backend.models.examination.ExamSolution;
 
-public record UploadSolutionRequestDto(
+public record UploadSolutionRequestDTO(
         TESTTYPE testType,
         SUBJECT subject,
         QType qType,

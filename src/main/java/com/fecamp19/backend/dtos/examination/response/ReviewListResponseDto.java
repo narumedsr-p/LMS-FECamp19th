@@ -5,10 +5,10 @@ import java.util.List;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.enums.TESTTYPE;
 
-public record ReviewListResponseDto (
+public record ReviewListResponseDTO (
      TESTTYPE testType,
      SUBJECT subject,
-     List<ReviewResponseDto> questions
+     List<ReviewResponseDTO> questions
 ) {}
 
 
