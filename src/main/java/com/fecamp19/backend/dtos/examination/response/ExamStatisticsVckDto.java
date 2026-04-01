@@ -6,5 +6,5 @@ import com.fecamp19.backend.enums.TESTTYPE;
 public record ExamStatisticsVckDTO(
         TESTTYPE testType,
         SUBJECT subject,
-        StatisticsVckDto statistics
+        StatisticsVckDTO statistics
 ) {}
