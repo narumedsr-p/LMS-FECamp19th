@@ -19,6 +19,7 @@ import com.fecamp19.backend.dtos.interactions.response.GetAllBoardResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.BoardResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.ConversationResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.MetaDTO;
+import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.iam.User;
 import com.fecamp19.backend.models.interaction.Board;
 import com.fecamp19.backend.models.interaction.Conversation;
@@ -63,7 +64,7 @@ public class BoardService {
                         latest.getCreatedAt().toString(),
                         latest.getUpdatedAt().toString()
                     ) : null;
-
+        
         return new BoardResponseDTO(
                 board.getId(),
                 board.getSubject().toString(),
@@ -81,41 +82,149 @@ public class BoardService {
         );
     }
 
-    private Page<Board> getAllBoards(int page, int size) {
-        Pageable pageable = PageRequest.of(page,size, Sort.Direction.DESC, "createdAt");
-        return  boardRepository.findAll(pageable);
+    private Page<Board> getAllBoards(Integer page, Integer size) {
+        Pageable pageable;
+        if(page == null || size == null) {
+            pageable = Pageable.unpaged(Sort.by(Sort.Direction.DESC, "createdAt"));
+        } else {
+            pageable = PageRequest.of(page, size, Sort.Direction.DESC, "createdAt");
+        }
+        return boardRepository.findAll(pageable);
     }
 
-    private Page<Board> getAllBoardsOnlyMe(int page, int size, Long userId) {
-        Pageable pageable = PageRequest.of(page,size, Sort.Direction.DESC, "createdAt");
-        return  boardRepository.findByCreatorId(userId,pageable);
+    private Page<Board> getAllBoardsOnlyMe(Integer page, Integer size, Long userId) {
+        Pageable pageable;
+        if(page == null || size == null) {
+            pageable = Pageable.unpaged(Sort.by(Sort.Direction.DESC, "createdAt"));
+        } else {
+            pageable = PageRequest.of(page, size, Sort.Direction.DESC, "createdAt");
+        }
+        return boardRepository.findByCreatorId(userId,pageable);
     }
 
-    private Page<Board> getAllResolvedBoard(int page, int size, boolean resolved) {
-        Pageable pageable = PageRequest.of(page,size, Sort.Direction.DESC, "createdAt");
-        return  boardRepository.findByResolved(resolved, pageable);
+    private Page<Board> getAllResolvedBoard(Integer page, Integer size, boolean resolved) {
+        Pageable pageable;
+        if(page == null || size == null) {
+            pageable = Pageable.unpaged(Sort.by(Sort.Direction.DESC, "createdAt"));
+        } else {
+            pageable = PageRequest.of(page, size, Sort.Direction.DESC, "createdAt");
+        }
+        return boardRepository.findByResolved(resolved, pageable);
     }
 
-    private Page<Board> getAllResolvedBoardBoardsOnlyMe(int page, int size, Long userId, boolean resolved) {
-        Pageable pageable = PageRequest.of(page,size, Sort.Direction.DESC, "createdAt");
-        return  boardRepository.findByCreatorIdAndResolved(userId, resolved, pageable);
+    private Page<Board> getAllResolvedBoardBoardsOnlyMe(Integer page, Integer size, Long userId, boolean resolved) {
+        Pageable pageable;
+        if(page == null || size == null) {
+            pageable = Pageable.unpaged(Sort.by(Sort.Direction.DESC, "createdAt"));
+        } else {
+            pageable = PageRequest.of(page, size, Sort.Direction.DESC, "createdAt");
+        }
+        return boardRepository.findByCreatorIdAndResolved(userId, resolved, pageable);
     }
 
-    @Transactional
+    private Page<Board> getAllBoardsWithSpecificSubject(Integer page, Integer size, SUBJECT subject) {
+        Pageable pageable;
+        if(page == null || size == null) {
+            pageable = Pageable.unpaged(Sort.by(Sort.Direction.DESC, "createdAt"));
+        } else {
+            pageable = PageRequest.of(page, size, Sort.Direction.DESC, "createdAt");
+        }
+        return boardRepository.findBySubject(subject, pageable);
+    }
+
+    private Page<Board> getAllBoardsOnlyMeWithSpecificSubject(Integer page, Integer size, Long userId, SUBJECT subject) {
+        Pageable pageable;
+        if(page == null || size == null) {
+            pageable = Pageable.unpaged(Sort.by(Sort.Direction.DESC, "createdAt"));
+        } else {
+            pageable = PageRequest.of(page, size, Sort.Direction.DESC, "createdAt");
+        }
+        return boardRepository.findByCreatorIdAndSubject(userId, subject, pageable);
+    }
+
+    private Page<Board> getAllResolvedBoardsWithSpecificSubject(Integer page, Integer size, boolean resolved, SUBJECT subject) {
+        Pageable pageable;
+        if(page == null || size == null) {
+            pageable = Pageable.unpaged(Sort.by(Sort.Direction.DESC, "createdAt"));
+        } else {
+            pageable = PageRequest.of(page, size, Sort.Direction.DESC, "createdAt");
+        }
+        return boardRepository.findByResolvedAndSubject(resolved, subject, pageable);
+    }
+
+    private Page<Board> getAllResolvedBoardsOnlyMeWithSpecificSubject(Integer page, Integer size, Long userId, boolean resolved, SUBJECT subject) {
+        Pageable pageable;
+        if(page == null || size == null) {
+            pageable = Pageable.unpaged(Sort.by(Sort.Direction.DESC, "createdAt"));
+        } else {
+            pageable = PageRequest.of(page, size, Sort.Direction.DESC, "createdAt");
+        }
+        return boardRepository.findByCreatorIdAndResolvedAndSubject(userId, resolved, subject, pageable);
+    }
+
     public GetAllBoardResponseDTO getAllBoardByQuery(Long userId,GetAllBoard_ConversationQueryDTO dto) {
         try {
             Page<Board> boardPage;
-            if (dto.onlyMe() == null || !dto.onlyMe()) {
-                if(dto.resolved() == null) {
-                    boardPage = getAllBoards(dto.page() - 1, dto.limit());
+            if(dto.subject() == null) {
+                if (dto.onlyMe() == null || !dto.onlyMe()) {
+                    if(dto.resolved() == null) {
+                        if(dto.page() == null || dto.limit() == null) {
+                            boardPage = getAllBoards(null, null);
+                        } else {
+                            boardPage = getAllBoards(dto.page() - 1, dto.limit());
+                        }
+                    } else {
+                        if(dto.page() == null || dto.limit() == null) {
+                            boardPage = getAllResolvedBoard(null, null, dto.resolved());
+                        } else {
+                            boardPage = getAllResolvedBoard(dto.page() - 1, dto.limit(), dto.resolved());
+                        }
+                    }
                 } else {
-                    boardPage = getAllResolvedBoard(dto.page() - 1, dto.limit(), dto.resolved());
+                    if(dto.resolved() == null) {
+                        if(dto.page() == null || dto.limit() == null) {
+                            boardPage = getAllBoardsOnlyMe(null, null, userId);
+                        } else {
+                            boardPage = getAllBoardsOnlyMe(dto.page()-1,dto.limit(),userId);
+                        }
+                    } else {
+                        if(dto.page() == null || dto.limit() == null) {
+                            boardPage = getAllResolvedBoardBoardsOnlyMe(null, null, userId, dto.resolved());
+                        } else {
+                            boardPage = getAllResolvedBoardBoardsOnlyMe(dto.page() - 1, dto.limit(), userId, dto.resolved());
+                        }
+                    }
                 }
             } else {
-                if(dto.resolved() == null) {
-                    boardPage = getAllBoardsOnlyMe(dto.page()-1,dto.limit(),userId);
+                SUBJECT subject = SUBJECT.valueOf(dto.subject().toUpperCase());
+                if (dto.onlyMe() == null || !dto.onlyMe()) {
+                    if(dto.resolved() == null) {
+                        if(dto.page() == null || dto.limit() == null) {
+                            boardPage = getAllBoardsWithSpecificSubject(null, null, subject);
+                        } else {
+                            boardPage = getAllBoardsWithSpecificSubject(dto.page() - 1, dto.limit(), subject);
+                        }
+                    } else {
+                        if(dto.page() == null || dto.limit() == null) {
+                            boardPage = getAllResolvedBoardsWithSpecificSubject(null, null, dto.resolved(), subject);
+                        } else {
+                            boardPage = getAllResolvedBoardsWithSpecificSubject(dto.page() - 1, dto.limit(), dto.resolved(), subject);
+                        }
+                    }
                 } else {
-                    boardPage = getAllResolvedBoardBoardsOnlyMe(dto.page() - 1, dto.limit(), userId, dto.resolved());
+                    if(dto.resolved() == null) {
+                        if(dto.page() == null || dto.limit() == null) {
+                            boardPage = getAllBoardsOnlyMeWithSpecificSubject(null, null, userId, subject);
+                        } else {
+                            boardPage = getAllBoardsOnlyMeWithSpecificSubject(dto.page()-1,dto.limit(), userId, subject);
+                        }
+                    } else {
+                        if(dto.page() == null || dto.limit() == null) {
+                            boardPage = getAllResolvedBoardsOnlyMeWithSpecificSubject(null, null, userId, dto.resolved(), subject);
+                        } else {
+                            boardPage = getAllResolvedBoardsOnlyMeWithSpecificSubject(dto.page() - 1, dto.limit(), userId, dto.resolved(), subject);
+                        }
+                    }
                 }
             }
             List<BoardResponseDTO> data = boardPage.getContent().stream()
