@@ -18,6 +18,7 @@ import com.fecamp19.backend.dtos.interactions.request.GetAllBoard_ConversationQu
 import com.fecamp19.backend.dtos.interactions.request.UpdateBoardRequestDTO;
 import com.fecamp19.backend.dtos.interactions.response.CRU_BoardResponseDTO;
 import com.fecamp19.backend.dtos.interactions.response.GetAllBoardResponseDTO;
+import com.fecamp19.backend.dtos.interactions.response.GetAllBoardsUpdateTimeResponseDTO;
 import com.fecamp19.backend.services.interactions.BoardService;
 
 import jakarta.validation.Valid;
@@ -44,6 +45,15 @@ public class BoardController {
     ) {
         Long user_id = principal.id();
         CRU_BoardResponseDTO result = boardService.getSpecificBoard(user_id, boardId);
+        return ResponseEntity.status(HttpStatus.OK).body(result);
+    }
+
+    @GetMapping("/api/board/update-time")
+    public ResponseEntity<GetAllBoardsUpdateTimeResponseDTO> getAllBoardsUpdateTime(
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        Long userId = principal.id();
+        GetAllBoardsUpdateTimeResponseDTO result = boardService.getAllBoardsUpdateTime(userId);
         return ResponseEntity.status(HttpStatus.OK).body(result);
     }
 
