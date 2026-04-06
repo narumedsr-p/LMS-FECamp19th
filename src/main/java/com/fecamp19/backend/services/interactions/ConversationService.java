@@ -1,21 +1,8 @@
 package com.fecamp19.backend.services.interactions;
 
-import com.fecamp19.backend.dtos.interactions.request.CreateConversationRequestDTO;
-import com.fecamp19.backend.dtos.interactions.request.GetAllBoard_ConversationQueryDTO;
-import com.fecamp19.backend.dtos.interactions.request.UpdateConversationRequestDTO;
-import com.fecamp19.backend.dtos.interactions.response.CU_ConversationResponseDTO;
-import com.fecamp19.backend.dtos.interactions.response.GetAllBoardResponseDTO;
-import com.fecamp19.backend.dtos.interactions.response.GetAllConversationResponseDTO;
-import com.fecamp19.backend.dtos.interactions.utils.BoardResponseDTO;
-import com.fecamp19.backend.dtos.interactions.utils.ConversationResponseDTO;
-import com.fecamp19.backend.dtos.interactions.utils.MetaDTO;
-import com.fecamp19.backend.models.iam.User;
-import com.fecamp19.backend.models.interaction.Board;
-import com.fecamp19.backend.models.interaction.Conversation;
-import com.fecamp19.backend.repositories.iam.UserRepository;
-import com.fecamp19.backend.repositories.interaction.BoardRepository;
-import com.fecamp19.backend.repositories.interaction.ConversationRepository;
-import jakarta.persistence.EntityNotFoundException;
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,7 +12,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
+import com.fecamp19.backend.dtos.interactions.request.CreateConversationRequestDTO;
+import com.fecamp19.backend.dtos.interactions.request.GetAllBoard_ConversationQueryDTO;
+import com.fecamp19.backend.dtos.interactions.request.UpdateConversationRequestDTO;
+import com.fecamp19.backend.dtos.interactions.response.CU_ConversationResponseDTO;
+import com.fecamp19.backend.dtos.interactions.response.GetAllConversationResponseDTO;
+import com.fecamp19.backend.dtos.interactions.utils.ConversationResponseDTO;
+import com.fecamp19.backend.dtos.interactions.utils.MetaDTO;
+import com.fecamp19.backend.models.iam.User;
+import com.fecamp19.backend.models.interaction.Board;
+import com.fecamp19.backend.models.interaction.Conversation;
+import com.fecamp19.backend.repositories.iam.UserRepository;
+import com.fecamp19.backend.repositories.interaction.BoardRepository;
+import com.fecamp19.backend.repositories.interaction.ConversationRepository;
 
 @Service
 public class ConversationService {
@@ -38,9 +37,8 @@ public class ConversationService {
     @Autowired
     private BoardRepository boardRepository;
 
-
     private ConversationResponseDTO convertConversationToDTO(Conversation conversation, Long userId) {
-        User user =  userRepository.findById(conversation.getUser().getId())
+        User user = userRepository.findById(conversation.getUser().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found"));
         String displayName;
         if (user.getCamper() != null) {
@@ -58,14 +56,25 @@ public class ConversationService {
         );
     }
 
-    private Page<Conversation> getAllConversations(int page, int size, Long board_id) {
-        Pageable pageable = PageRequest.of(page,size, Sort.Direction.ASC, "createdAt"); // frontend wants it to be in ascending order.
-        return  conversationRepository.findByBoardId(board_id,pageable);
+    private Page<Conversation> getAllConversations(Integer page, Integer size, Long board_id) {
+        Pageable pageable;
+        if(page == null || size == null) {
+            pageable = Pageable.unpaged(Sort.by(Sort.Direction.ASC, "createdAt"));
+        } else {
+            pageable = PageRequest.of(page,size, Sort.Direction.ASC, "createdAt"); // frontend wants it to be in ascending order.
+        }
+        return  conversationRepository.findByBoardId(board_id, pageable);
     }
 
     public GetAllConversationResponseDTO getAllConversation(Long userId, Long boardId, GetAllBoard_ConversationQueryDTO dto) {
         try {
-            Page<Conversation> conversationPage = getAllConversations(dto.page()-1,dto.limit(),boardId);
+            Page<Conversation> conversationPage;
+            if(dto.page() == null || dto.limit() == null) {
+                conversationPage = getAllConversations(null, null, boardId);
+            } else {
+                conversationPage = getAllConversations(dto.page() - 1, dto.limit(), boardId);
+            }
+
             MetaDTO meta = new MetaDTO(
                     (int) conversationPage.getTotalElements(), // totalItems
                     conversationPage.getSize(),                // limit (k)
@@ -93,27 +102,39 @@ public class ConversationService {
                 .user(user)
                 .board(board)
                 .build());
+
+        board.setUpdatedAt(conversation.getCreatedAt());
+        boardRepository.save(board); // update board updatedAt
         return new CU_ConversationResponseDTO("success",convertConversationToDTO(conversation, userId));
     }
 
     public CU_ConversationResponseDTO updateConversation(Long conversationId,Long userId, UpdateConversationRequestDTO body) {
         Conversation conversation = conversationRepository.findById(conversationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Conversation not found"));
+        Board board = conversation.getBoard();
         if (!conversation.getUser().getId().equals(userId)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"User isn't owned by this conversation");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Conversation isn't owned by this user");
         }
         if (body.message() != null && !body.message().isEmpty()) {
             conversation.setMessage(body.message());
         }
+
+        System.out.println("Board id: " + conversation.getBoard().getId());
         Conversation updatedConversation = conversationRepository.save(conversation);
+        board.setUpdatedAt(updatedConversation.getUpdatedAt());
+        boardRepository.save(board); // update board updatedAt
+
         return new CU_ConversationResponseDTO("success",convertConversationToDTO(updatedConversation, userId));
     }
 
-    public void  deleteConversation(Long conversationId, Long userId) {
+    public void deleteConversation(Long conversationId, Long userId) {
         Conversation conversation = conversationRepository.findById(conversationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Conversation not found"));
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Conversation not found"));
+        Board board = conversation.getBoard();
         if (conversation.getUser().getId().equals(userId)) {
             conversationRepository.delete(conversation);
+            board.setUpdatedAt(LocalDateTime.now());
+            boardRepository.save(board); // update board updatedAt
         } else {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Conversation isn't owned by this user");
         }
