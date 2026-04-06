@@ -16,7 +16,9 @@ import com.fecamp19.backend.dtos.interactions.request.GetAllBoard_ConversationQu
 import com.fecamp19.backend.dtos.interactions.request.UpdateBoardRequestDTO;
 import com.fecamp19.backend.dtos.interactions.response.CRU_BoardResponseDTO;
 import com.fecamp19.backend.dtos.interactions.response.GetAllBoardResponseDTO;
+import com.fecamp19.backend.dtos.interactions.response.GetAllBoardsUpdateTimeResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.BoardResponseDTO;
+import com.fecamp19.backend.dtos.interactions.utils.BoardUpdateTimeResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.ConversationResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.MetaDTO;
 import com.fecamp19.backend.enums.SUBJECT;
@@ -196,7 +198,12 @@ public class BoardService {
                     }
                 }
             } else {
-                SUBJECT subject = SUBJECT.valueOf(dto.subject().toUpperCase());
+                SUBJECT subject;
+                try {
+                    subject = SUBJECT.valueOf(dto.subject().toUpperCase());
+                } catch (IllegalArgumentException e) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid subject " + dto.subject());
+                }
                 if (dto.onlyMe() == null || !dto.onlyMe()) {
                     if(dto.resolved() == null) {
                         if(dto.page() == null || dto.limit() == null) {
@@ -250,6 +257,14 @@ public class BoardService {
                 .map(board -> convertBoardToDTO(board, userId))
                 .map(dto -> new CRU_BoardResponseDTO("success", dto))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Board not found"));
+    }
+
+    public GetAllBoardsUpdateTimeResponseDTO getAllBoardsUpdateTime(Long userId) {
+        List<BoardUpdateTimeResponseDTO> data = boardRepository.findAll()
+                .stream()
+                .map(board -> new BoardUpdateTimeResponseDTO(board.getId(), board.getUpdatedAt().toString()))
+                .toList();
+        return new GetAllBoardsUpdateTimeResponseDTO("success", data);
     }
 
     public CRU_BoardResponseDTO createBoard(Long userId, CreateBoardRequestDTO dto) {
