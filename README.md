@@ -13,7 +13,8 @@ README
 1.  run docker
 
     ```bash
-    Bash docker compose -f docker-compose.yaml -f docker-compose.dev.yaml up -d 
+    Bash docker build --platform linux/amd64 -t fecamp-backend:latest .
+    Bash docker compose up -d 
     Bash docker exec -it <s3-local container name>  awslocal s3 mb s3://fecamp-bucket 
     ```
     
@@ -26,7 +27,7 @@ README
 3.  run spring boot
 
      ```bash
-    Bash ./mvnw clean spring-boot:run -Dspring-boot.run.profiles=dev
+    Bash docker compose up -d
     ```
        Note: On the first run, Hibernate will automatically create all tables except for the session tables._
     
