@@ -29,10 +29,11 @@ public class RolePermission {
     private RolePermissionPK id;
 
     @CreatedDate
-    @Column(updatable = false, nullable = false)
+    @Column(name = "created_at",updatable = false, nullable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedDate
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
     @MapsId("roleId")

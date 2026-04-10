@@ -1,4 +1,4 @@
-# docker build -t fecamp-backend .
+# docker build --platform linux/amd64 -t fecamp-backend:latest .
 
 # Stage 1 - Build
 # Image Maven + Java JDK 22

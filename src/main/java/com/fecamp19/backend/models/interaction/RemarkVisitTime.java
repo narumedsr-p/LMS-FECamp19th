@@ -42,10 +42,10 @@ public class RemarkVisitTime {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Camper camper;
 
-    @Column(nullable = false)
+    @Column(name = "visit_at", nullable = false)
     private LocalDateTime visitAt;
 
     @CreatedDate
-    @Column(updatable = false, nullable = false)
+    @Column(name = "created_at",updatable = false, nullable = false)
     private LocalDateTime createdAt;
 }

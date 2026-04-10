@@ -27,16 +27,17 @@ import lombok.Setter;
 @AttributeOverride(name = "id", column = @Column(name = "solution_id"))
 public class ExamSolution extends BaseEntity {
     @Enumerated(EnumType.STRING)
-    //testtype -> testType
+    @Column(name = "test_type")
     private TESTTYPE testType;
 
     @Enumerated(EnumType.STRING)
     private SUBJECT subject;
 
     @Enumerated(EnumType.STRING)
-
+    @Column(name = "q_type")
     private QType qType;
-    
+
+    @Column(name = "question_number")
     private Integer questionNumber;
 
     private String exams;
