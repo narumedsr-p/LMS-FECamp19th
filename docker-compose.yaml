@@ -1,4 +1,19 @@
 services:
+  backend-fecamp:
+    image: fecamp-backend:latest
+    container_name: backend-app
+    ports:
+      - "8000:8000"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - DB_URL=${DB_URL}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - SPRING_CLOUD_AWS_S3_ENDPOINT=http://s3-local:4566
+    depends_on:
+      - db-fecamp
+      - s3-local
+
   db-fecamp:
     image: 'postgres:18'
     environment:
@@ -7,6 +22,29 @@ services:
       - POSTGRES_PASSWORD=${DB_PASSWORD}
     volumes:
       - db-data:/var/lib/postgresql
+    ports:
+      - 5432:5432
+
+  adminer-fecamp:
+    image: adminer
+    restart: always
+    ports:
+      - 8080:8080
+    depends_on:
+      - db-fecamp
+
+  s3-local: # LocalStack
+    image: localstack/localstack:3.0.0
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3
+      - DEFAULT_REGION=ap-southeast-1
+      - DEBUG=1
+      - ACTIVATE_PRO=0
+      - LOCALSTACK_AUTH_TOKEN=""
+    volumes:
+      - "./localstack:/var/lib/localstack"
 
 volumes:
   db-data:

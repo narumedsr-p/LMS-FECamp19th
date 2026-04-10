@@ -6,4 +6,6 @@ public enum ROLE {
     BAAN_STAFF,
     VCK,
     NURSE,
+    REGISTER,
+    CAMPER
 }

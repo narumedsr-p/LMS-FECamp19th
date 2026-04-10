@@ -42,3 +42,4 @@ SeedSQL
 
 .vim
 localstack
+*.pem

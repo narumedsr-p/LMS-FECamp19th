@@ -39,14 +39,17 @@ public class CamperAnswer extends BaseEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Camper camper;
 
+    @Column(name = "question_number")
     private Integer questionNumber;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "test_type")
     private TESTTYPE testType;
 
     @Enumerated(EnumType.STRING)
     private SUBJECT subject;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "q_type")
     private QType qType;
 }

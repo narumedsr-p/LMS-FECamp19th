@@ -45,9 +45,11 @@ public class Score extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private SUBJECT subject;
 
+    @Column(name = "graded_at")
     private LocalDateTime gradedAt;
 
     private float score;
 
+    @Column(name = "fulls_core")
     private float fullScore;
 }
