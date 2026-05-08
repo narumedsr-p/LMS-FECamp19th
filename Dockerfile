@@ -20,6 +20,6 @@ WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 # Config Environment
 ENV SPRING_PROFILES_ACTIVE=dev
-EXPOSE 8080
+EXPOSE 8000
 # Run Server
 ENTRYPOINT ["java", "-jar", "app.jar"]
