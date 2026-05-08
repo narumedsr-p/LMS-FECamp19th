@@ -22,9 +22,7 @@ jobs:
         with:
           context: .
           push: true
-          # ใช้ชื่อ Username/fecamp-backend ตาม Docker Hub ของนัท
           tags: ${{ secrets.DOCKER_USERNAME }}/fecamp-backend:latest
-          # สำคัญ: บังคับให้เป็น amd64 เพื่อให้รันบน EC2 ได้ (เหมือนคอมมานด์ที่นัทคอมเมนต์ไว้)
           platforms: linux/amd64 
 
   deploy:
@@ -39,7 +37,6 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             cd ~/app
-            # แก้ไฟล์ docker-compose.yaml บนเครื่อง EC2 ให้ใช้ Image จาก Docker Hub นัทด้วยนะ
             docker compose pull
             docker compose up -d
             docker image prune -f
