@@ -1,0 +1,45 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          # ใช้ชื่อ Username/fecamp-backend ตาม Docker Hub ของนัท
+          tags: ${{ secrets.DOCKER_USERNAME }}/fecamp-backend:latest
+          # สำคัญ: บังคับให้เป็น amd64 เพื่อให้รันบน EC2 ได้ (เหมือนคอมมานด์ที่นัทคอมเมนต์ไว้)
+          platforms: linux/amd64 
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to EC2 via SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~/app
+            # แก้ไฟล์ docker-compose.yaml บนเครื่อง EC2 ให้ใช้ Image จาก Docker Hub นัทด้วยนะ
+            docker compose pull
+            docker compose up -d
+            docker image prune -f
