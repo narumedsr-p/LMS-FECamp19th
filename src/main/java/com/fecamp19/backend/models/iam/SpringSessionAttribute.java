@@ -2,6 +2,8 @@ package com.fecamp19.backend.models.iam;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.type.SqlTypes;
 
 @Entity
@@ -18,6 +20,7 @@ public class SpringSessionAttribute {
     @MapsId("session_primary_id")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "session_primary_id", referencedColumnName = "primary_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private SpringSession session;
 
     @Lob
