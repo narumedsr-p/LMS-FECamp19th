@@ -16,9 +16,10 @@ import lombok.*;
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "phase_id"))
 public class SitePhase extends BaseEntity {
-    @Column(unique = true, nullable = false)
+    @Column(name = "phase_name", unique = true, nullable = false)
     private String phaseName;
     @Builder.Default
+    @Column(name = "is_active")
     private Boolean isActive = false;
     @Column(nullable = false)
     private String password;
