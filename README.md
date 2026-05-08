@@ -30,16 +30,10 @@ README
     Bash docker compose up -d
     ```
        Note: On the first run, Hibernate will automatically create all tables except for the session tables._
-    
-4.  **Initialize Session Tables:**Spring Boot 4.0.1 may not automatically generate the session schema. Manually execute session\_sql.sql to create the following tables:
-    
-    *   SPRING\_SESSION
         
-    *   SPRING\_SESSION\_ATTRIBUTES
-        
-5.  **Testing:**Use Postman or any API client to test endpoints at: http://localhost:8000/api/...
+4.  Testing: Use Postman or any API client to test endpoints at: http://localhost:8000/api/...
 
-6.  down docker
+5.  Down docker
     ``` bash
     docker compose -f docker-compose.yaml -f docker-compose.dev.yaml down
     ```
