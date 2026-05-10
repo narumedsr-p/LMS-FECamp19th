@@ -25,6 +25,7 @@ import com.fecamp19.backend.models.interaction.Conversation;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import com.fecamp19.backend.repositories.interaction.BoardRepository;
 import com.fecamp19.backend.repositories.interaction.ConversationRepository;
+import com.fecamp19.backend.services.webapi.ApiService;
 
 @Service
 public class ConversationService {
@@ -36,6 +37,9 @@ public class ConversationService {
 
     @Autowired
     private BoardRepository boardRepository;
+
+    @Autowired
+    private ApiService apiService;
 
     private ConversationResponseDTO convertConversationToDTO(Conversation conversation, Long userId) {
         User user = userRepository.findById(conversation.getUser().getId())
@@ -69,7 +73,7 @@ public class ConversationService {
         } else {
             pageable = PageRequest.of(page,size, direction, "createdAt"); // frontend wants it to be in ascending order.
         }
-        return  conversationRepository.findByBoardId(board_id, pageable);
+        return conversationRepository.findByBoardId(board_id, pageable);
     }
 
     public GetAllConversationResponseDTO getAllConversation(Long userId, Long boardId, GetAllBoard_ConversationQueryDTO dto) {
@@ -111,6 +115,8 @@ public class ConversationService {
 
         board.setUpdatedAt(conversation.getCreatedAt());
         boardRepository.save(board); // update board updatedAt
+        apiService.postLineNotify(board, userId).subscribe();
+
         return new CU_ConversationResponseDTO("success",convertConversationToDTO(conversation, userId));
     }
 

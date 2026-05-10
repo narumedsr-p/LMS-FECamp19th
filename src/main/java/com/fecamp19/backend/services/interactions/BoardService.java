@@ -28,6 +28,7 @@ import com.fecamp19.backend.models.interaction.Conversation;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import com.fecamp19.backend.repositories.interaction.BoardRepository;
 import com.fecamp19.backend.repositories.interaction.ConversationRepository;
+import com.fecamp19.backend.services.webapi.ApiService;
 
 import jakarta.transaction.Transactional;
 
@@ -39,6 +40,8 @@ public class BoardService {
     private UserRepository userRepository;
     @Autowired
     private ConversationRepository conversationRepository;
+    @Autowired
+    private ApiService apiService;
 
     private BoardResponseDTO convertBoardToDTO(Board board, Long userId) {
         Pageable pageable_first = PageRequest.of(0, 1, Sort.Direction.ASC, "createdAt");
@@ -267,6 +270,7 @@ public class BoardService {
         return new GetAllBoardsUpdateTimeResponseDTO("success", data);
     }
 
+    @Transactional
     public CRU_BoardResponseDTO createBoard(Long userId, CreateBoardRequestDTO dto) {
         User author = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
@@ -277,9 +281,12 @@ public class BoardService {
                 .creator(author)
                 .resolved(false)
                 .build());
+
+        apiService.postLineNotify(board, userId).subscribe();
         return new CRU_BoardResponseDTO("success",convertBoardToDTO(board, userId));
     }
 
+    @Transactional
     public CRU_BoardResponseDTO updateBoard(Long boardId, Long userId, UpdateBoardRequestDTO dto) {
         Board board = boardRepository.findById(boardId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Board not found"));

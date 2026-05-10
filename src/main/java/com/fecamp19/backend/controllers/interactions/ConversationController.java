@@ -7,6 +7,8 @@ import com.fecamp19.backend.dtos.interactions.request.UpdateConversationRequestD
 import com.fecamp19.backend.dtos.interactions.response.CU_ConversationResponseDTO;
 import com.fecamp19.backend.dtos.interactions.response.GetAllConversationResponseDTO;
 import com.fecamp19.backend.services.interactions.ConversationService;
+
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -30,6 +32,7 @@ public class ConversationController {
         return ResponseEntity.status(HttpStatus.OK).body(result);
     }
 
+    @Transactional
     @PostMapping("/api/board/{boardId}/interact")
     public ResponseEntity<CU_ConversationResponseDTO> createConversation(
             @AuthenticationPrincipal UserPrincipal principal,
@@ -41,6 +44,7 @@ public class ConversationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 
+    @Transactional
     @PutMapping("/api/conversations/{conversationId}")
     public ResponseEntity<CU_ConversationResponseDTO> updateConversation(
             @AuthenticationPrincipal UserPrincipal principal,
