@@ -43,7 +43,7 @@ public class SecurityConfig {
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .cors(Customizer.withDefaults()) // look at CorsConfigurationSource
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/login","/api/csrf","/api/admin/phase").permitAll() // Allow login and get csrf token
+                        .requestMatchers("/api/login","/api/csrf","/api/admin/phase","/api/line/users").permitAll() // Allow login and get csrf token
                         // Example /api/admin need role ADMIN in session
                         // .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated() // Otherwise need Login
