@@ -20,7 +20,7 @@ public class ApiService {
     private final WebClient webClient;
 
     public ApiService(WebClient.Builder webClientBuilder) {
-        this.webClient = webClientBuilder.baseUrl("localhost:8000").build();
+        this.webClient = webClientBuilder.baseUrl("https://bb40-2001-44c8-411a-80bf-f97d-e652-4992-e78f.ngrok-free.app").build();
     }
 
     public Mono<LineNotifyResponseDTO> postLineNotify(Announcement announcement) {
