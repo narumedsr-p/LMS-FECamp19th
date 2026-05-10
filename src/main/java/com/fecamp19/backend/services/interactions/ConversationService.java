@@ -19,13 +19,19 @@ import com.fecamp19.backend.dtos.interactions.response.CU_ConversationResponseDT
 import com.fecamp19.backend.dtos.interactions.response.GetAllConversationResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.ConversationResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.MetaDTO;
+import com.fecamp19.backend.models.classroom.Material;
 import com.fecamp19.backend.models.iam.User;
 import com.fecamp19.backend.models.interaction.Board;
 import com.fecamp19.backend.models.interaction.Conversation;
+import com.fecamp19.backend.repositories.classroom.MaterialRepository;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import com.fecamp19.backend.repositories.interaction.BoardRepository;
 import com.fecamp19.backend.repositories.interaction.ConversationRepository;
+import com.fecamp19.backend.services.storage.S3StorageService;
+import com.fecamp19.backend.services.storage.S3UploadResponse;
 import com.fecamp19.backend.services.webapi.ApiService;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class ConversationService {
@@ -40,6 +46,12 @@ public class ConversationService {
 
     @Autowired
     private ApiService apiService;
+
+    @Autowired
+    private S3StorageService s3StorageService;
+    
+    @Autowired
+    private MaterialRepository materialRepository;
 
     private ConversationResponseDTO convertConversationToDTO(Conversation conversation, Long userId) {
         User user = userRepository.findById(conversation.getUser().getId())
@@ -56,7 +68,8 @@ public class ConversationService {
                 new ConversationResponseDTO.AuthorDTO(displayName,user.getProfileType().toString()),
                 user.getId().equals(userId), // required by frontend
                 conversation.getCreatedAt().toString(),
-                conversation.getUpdatedAt().toString()
+                conversation.getUpdatedAt().toString(),
+                conversation.getMaterials() == null ? List.of() : conversation.getMaterials().stream().map(Material::getFileUrl).toList()
         );
     }
 
@@ -76,6 +89,7 @@ public class ConversationService {
         return conversationRepository.findByBoardId(board_id, pageable);
     }
 
+    @Transactional
     public GetAllConversationResponseDTO getAllConversation(Long userId, Long boardId, GetAllBoard_ConversationQueryDTO dto) {
         try {
             Page<Conversation> conversationPage;
@@ -110,9 +124,38 @@ public class ConversationService {
         Conversation conversation = conversationRepository.save(Conversation.builder()
                 .message(body.message())
                 .user(user)
+                .materials(null)
                 .board(board)
                 .build());
 
+        List<Material> materials = body.multipartFiles() == null || body.multipartFiles().isEmpty() ? List.of() : 
+                    (
+                        body.multipartFiles().stream().map(
+                        multipartFile -> {
+                            try {
+                                S3UploadResponse response = s3StorageService.uploadFile(multipartFile);
+                                
+                                Material material = Material.builder()
+                                .title(board.getTopic())
+                                .description(board.getDescription())
+                                .fileName(multipartFile.getOriginalFilename())
+                                .fileType(multipartFile.getContentType())
+                                .fileSize((int) multipartFile.getSize())
+                                .fileUrl(response.fileUrl())
+                                .fileKey(response.fileKey())
+                                .conversation(conversation)
+                                .board(board)
+                                .build();
+
+                                materialRepository.save(material);
+                                return material;
+                            } catch (Exception e) {
+                                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to upload file");
+                            }
+                        }
+                    ).toList());
+
+        conversation.setMaterials(materials);
         board.setUpdatedAt(conversation.getCreatedAt());
         boardRepository.save(board); // update board updatedAt
         apiService.postLineNotify(board, userId).subscribe();
@@ -131,8 +174,44 @@ public class ConversationService {
             conversation.setMessage(body.message());
         }
 
-        System.out.println("Board id: " + conversation.getBoard().getId());
+        conversation.getMaterials().forEach(material -> {
+           try {
+                s3StorageService.deleteFile(material.getFileKey());
+                materialRepository.delete(material);
+           } catch (Exception e) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to delete file");
+           } 
+        });
+
+        List<Material> materials = body.multipartFiles() == null || body.multipartFiles().isEmpty() ? List.of() : 
+                    (
+                        body.multipartFiles().stream().map(
+                        multipartFile -> {
+                            try {
+                                S3UploadResponse response = s3StorageService.uploadFile(multipartFile);
+                                
+                                Material material = Material.builder()
+                                .title(board.getTopic())
+                                .description(board.getDescription())
+                                .fileName(multipartFile.getOriginalFilename())
+                                .fileType(multipartFile.getContentType())
+                                .fileSize((int) multipartFile.getSize())
+                                .fileUrl(response.fileUrl())
+                                .fileKey(response.fileKey())
+                                .conversation(conversation)
+                                .board(board)
+                                .build();
+
+                                materialRepository.save(material);
+                                return material;
+                            } catch (Exception e) {
+                                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to upload file");
+                            }
+                        }
+                    ).toList());
+
         Conversation updatedConversation = conversationRepository.save(conversation);
+        updatedConversation.setMaterials(materials);
         board.setUpdatedAt(updatedConversation.getUpdatedAt());
         boardRepository.save(board); // update board updatedAt
 
@@ -144,6 +223,11 @@ public class ConversationService {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Conversation not found"));
         Board board = conversation.getBoard();
         if (conversation.getUser().getId().equals(userId)) {
+            List<Material> materials = conversation.getMaterials();
+            for(Material material : materials) {
+                s3StorageService.deleteFile(material.getFileKey());
+            }
+
             conversationRepository.delete(conversation);
             board.setUpdatedAt(LocalDateTime.now());
             boardRepository.save(board); // update board updatedAt
