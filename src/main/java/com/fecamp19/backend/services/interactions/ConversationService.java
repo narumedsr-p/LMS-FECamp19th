@@ -56,12 +56,18 @@ public class ConversationService {
         );
     }
 
-    private Page<Conversation> getAllConversations(Integer page, Integer size, Long board_id) {
+    private Page<Conversation> getAllConversations(Integer page, Integer size, Long board_id, String order) {
         Pageable pageable;
-        if(page == null || size == null) {
-            pageable = Pageable.unpaged(Sort.by(Sort.Direction.ASC, "createdAt"));
+        Sort.Direction direction;
+        if(order == null || order.toLowerCase().equals("asc")) {
+            direction = Sort.Direction.ASC;
         } else {
-            pageable = PageRequest.of(page,size, Sort.Direction.ASC, "createdAt"); // frontend wants it to be in ascending order.
+            direction = Sort.Direction.DESC;
+        }
+        if(page == null || size == null) {
+            pageable = Pageable.unpaged(Sort.by(direction, "createdAt"));
+        } else {
+            pageable = PageRequest.of(page,size, direction, "createdAt"); // frontend wants it to be in ascending order.
         }
         return  conversationRepository.findByBoardId(board_id, pageable);
     }
@@ -70,9 +76,9 @@ public class ConversationService {
         try {
             Page<Conversation> conversationPage;
             if(dto.page() == null || dto.limit() == null) {
-                conversationPage = getAllConversations(null, null, boardId);
+                conversationPage = getAllConversations(null, null, boardId, dto.order());
             } else {
-                conversationPage = getAllConversations(dto.page() - 1, dto.limit(), boardId);
+                conversationPage = getAllConversations(dto.page() - 1, dto.limit(), boardId, dto.order());
             }
 
             MetaDTO meta = new MetaDTO(
