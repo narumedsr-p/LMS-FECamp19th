@@ -17,5 +17,5 @@ public record CamperAnswerResponseDTO(
                 camperAnswer.isCorrect(),
                 camperAnswer.getAnswers()
         );
-}
+    }
 }
