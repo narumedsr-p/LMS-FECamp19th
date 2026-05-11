@@ -37,18 +37,17 @@ public class SolutionController {
 //    @PreAuthorize("hasAuthority('FULL_ACCESS') or hasAuthority('VIEW_ALL_STATS') or hasAuthority('VIEW_OWN_SCORE')")
     @GetMapping("/exams/solutions")
     public ResponseEntity<ApiResponse<List<SolutionListResponseDTO>>> getSolutionsByCamper(
-            @AuthenticationPrincipal UserPrincipal principal,
             @RequestParam(required = false) TESTTYPE testType,
             @RequestParam(required = false) SUBJECT subject) {
         return ResponseEntity.ok(new ApiResponse<>("success",
-                solutionService.getSolutions(principal.id(), testType, subject)));
+                solutionService.getSolutions(testType, subject)));
     }
 
-//    @PreAuthorize("hasAuthority('UPLOAD_EXAM_SOLUTION') or hasAuthority('FULL_ACCESS')")
+    @PreAuthorize("hasAuthority('UPLOAD_EXAM_SOLUTION') or hasAuthority('FULL_ACCESS')")
     @PostMapping("/exams/solutions")
     public ResponseEntity<ApiResponse<String>> uploadExam(@Valid @RequestBody UploadSolutionRequestDTO request) {
-         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-          System.out.println("AUTH = " + auth);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        System.out.println("AUTH = " + auth);
         System.out.println("AUTHORITIES = " + auth.getAuthorities());
 
         solutionService.uploadExam(request);

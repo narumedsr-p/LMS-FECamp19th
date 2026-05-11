@@ -50,6 +50,6 @@ public class Score extends BaseEntity {
 
     private float score;
 
-    @Column(name = "fulls_core")
+    @Column(name = "full_score")
     private float fullScore;
 }

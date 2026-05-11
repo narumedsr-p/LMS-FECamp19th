@@ -27,7 +27,7 @@ public class ScoreService {
     private final ScoreRepository scoreRepository;
     private final CamperRepository camperRepository;
 
-   public List<ScoreListResponseDTO> getScoresByCamper(Long camperId, TESTTYPE testType, SUBJECT subject) {
+   public List<ScoreListResponseDTO> getScoresByCamperId(Long camperId, TESTTYPE testType, SUBJECT subject) {
     if (!camperRepository.existsById(camperId)) {
         throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                 "Camper with ID " + camperId + " not found");
