@@ -47,24 +47,24 @@ public class BoardService {
     private BoardResponseDTO convertBoardToDTO(Board board, Long userId) {
         Conversation first = null;
         Conversation latest = null;
-        List<Conversation> l = conversationRepository.findByBoardId(board.getId());
-        for(int i = 0; i < (int)l.size(); ++i) {
-            if(first == null) {
-                first = l.get(i);
-            } else {
-                if(first.getCreatedAt().compareTo(l.get(i).getCreatedAt()) > 0) {
-                    first = l.get(i);
-                }
-            }
+        // List<Conversation> l = conversationRepository.findByBoardId(board.getId());
+        // for(int i = 0; i < (int)l.size(); ++i) {
+        //     if(first == null) {
+        //         first = l.get(i);
+        //     } else {
+        //         if(first.getCreatedAt().compareTo(l.get(i).getCreatedAt()) > 0) {
+        //             first = l.get(i);
+        //         }
+        //     }
 
-            if(latest == null) {
-                latest = l.get(i);
-            } else {
-                if(latest.getCreatedAt().compareTo(l.get(i).getCreatedAt()) < 0) {
-                    latest = l.get(i);
-                }
-            }
-        }
+        //     if(latest == null) {
+        //         latest = l.get(i);
+        //     } else {
+        //         if(latest.getCreatedAt().compareTo(l.get(i).getCreatedAt()) < 0) {
+        //             latest = l.get(i);
+        //         }
+        //     }
+        // }
 
         ConversationResponseDTO firstCon = first != null ? new ConversationResponseDTO(
                         first.getId(),
