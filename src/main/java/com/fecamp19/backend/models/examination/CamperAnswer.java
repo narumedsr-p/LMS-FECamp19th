@@ -32,8 +32,6 @@ import lombok.Setter;
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "answer_id"))
 public class CamperAnswer extends BaseEntity {
-    private String answers;
-
     @ManyToOne
     @JoinColumn(name = "camper_id", nullable = true)
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -52,4 +50,8 @@ public class CamperAnswer extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "q_type")
     private QType qType;
+
+    private boolean correct;
+
+    private String answers;
 }

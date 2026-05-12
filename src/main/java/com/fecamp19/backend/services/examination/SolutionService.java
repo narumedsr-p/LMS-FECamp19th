@@ -17,7 +17,6 @@ import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.enums.TESTTYPE;
 import com.fecamp19.backend.models.examination.ExamSolution;
 import com.fecamp19.backend.repositories.examination.ExamSolutionRepository;
-import com.fecamp19.backend.repositories.iam.CamperRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,16 +26,9 @@ import lombok.RequiredArgsConstructor;
 public class SolutionService {
 
     @Autowired
-private ExamSolutionRepository examSolutionRepository;
-@Autowired
-    private CamperRepository camperRepository;
+    private ExamSolutionRepository examSolutionRepository;
 
-    public List<SolutionListResponseDTO> getSolutions(Long userId, TESTTYPE testType, SUBJECT subject) {
-//        if (!camperRepository.existsById(camperId)) {
-//            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-//                    "Camper with ID " + camperId + " not found");
-//        }
-
+    public List<SolutionListResponseDTO> getSolutions(TESTTYPE testType, SUBJECT subject) {
         List<ExamSolution> solutions;
         if (testType != null && subject != null) {
             solutions = examSolutionRepository.findByTestTypeAndSubject(testType, subject);
@@ -48,18 +40,6 @@ private ExamSolutionRepository examSolutionRepository;
             solutions = examSolutionRepository.findAll(); 
         }
 
-        System.out.println(solutions.size());
-        solutions.forEach(e->{
-            System.out.println(e.getSolutions());
-            System.out.println(e.getTestType());
-            System.out.println(e.getSubject());
-            System.out.println(e.getExams());
-            System.out.println(e.getQType());
-            System.out.println(e.getQuestionNumber());
-            System.out.println(e.getId());
-            System.out.println(e.getCreatedAt());
-            System.out.println(e.getUpdatedAt());
-        });
         Map<TESTTYPE, Map<SUBJECT, List<SolutionResponseDTO>>> grouped = solutions.stream()
                 .collect(Collectors.groupingBy(
                         ExamSolution::getTestType,
@@ -83,7 +63,7 @@ private ExamSolutionRepository examSolutionRepository;
 
 @Transactional
 public void uploadExam(UploadSolutionRequestDTO request) {
-        boolean exists = examSolutionRepository.existsByTestTypeAndSubjectAndQTypeAndQuestionNumber(
+    boolean exists = examSolutionRepository.existsByTestTypeAndSubjectAndQTypeAndQuestionNumber(
         request.testType(),
         request.subject(),
         request.qType(),

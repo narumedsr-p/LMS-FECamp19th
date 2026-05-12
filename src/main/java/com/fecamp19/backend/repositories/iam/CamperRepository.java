@@ -11,10 +11,12 @@ import org.springframework.stereotype.Repository;
 
 import com.fecamp19.backend.models.iam.Camper;
 import com.fecamp19.backend.models.iam.CamperWithRemarkCount;
+import java.util.Optional;
 
 @Repository
 public interface CamperRepository extends JpaRepository<Camper, Long> {
     boolean existsByIdLine(String idLine);
+    Optional<Camper> findByNameAndSurname(String name, String surname);
 
     @Query(
             value = """
