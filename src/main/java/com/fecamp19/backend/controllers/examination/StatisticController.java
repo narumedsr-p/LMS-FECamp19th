@@ -23,7 +23,7 @@ public class StatisticController {
     private final StatisticService statisticService;
 
     @GetMapping("/exams/me/statistics")
-    public ResponseEntity<ApiResponse<CamperStatisticsResponseDTO>> getSolutionsByCamper(
+    public ResponseEntity<ApiResponse<CamperStatisticsResponseDTO>> getCamperStatistics(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestParam(required = true) TESTTYPE testType,
             @RequestParam(required = true) SUBJECT subject) {

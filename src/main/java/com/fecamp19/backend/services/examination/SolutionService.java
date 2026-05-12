@@ -17,7 +17,6 @@ import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.enums.TESTTYPE;
 import com.fecamp19.backend.models.examination.ExamSolution;
 import com.fecamp19.backend.repositories.examination.ExamSolutionRepository;
-import com.fecamp19.backend.repositories.iam.CamperRepository;
 
 import lombok.RequiredArgsConstructor;
 
