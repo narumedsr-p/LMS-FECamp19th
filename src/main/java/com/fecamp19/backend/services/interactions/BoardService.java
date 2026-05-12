@@ -28,6 +28,7 @@ import com.fecamp19.backend.models.interaction.Conversation;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import com.fecamp19.backend.repositories.interaction.BoardRepository;
 import com.fecamp19.backend.repositories.interaction.ConversationRepository;
+import com.fecamp19.backend.services.webapi.ApiService;
 
 import jakarta.transaction.Transactional;
 
@@ -39,6 +40,8 @@ public class BoardService {
     private UserRepository userRepository;
     @Autowired
     private ConversationRepository conversationRepository;
+    @Autowired
+    private ApiService apiService;
 
     private BoardResponseDTO convertBoardToDTO(Board board, Long userId) {
         Pageable pageable_first = PageRequest.of(0, 1, Sort.Direction.ASC, "createdAt");
@@ -53,18 +56,20 @@ public class BoardService {
                         first.getMessage(),
                         first.getUser() != null ? new ConversationResponseDTO.AuthorDTO((first.getUser().getCamper() != null ? first.getUser().getCamper().getName() : first.getUser().getStaff().getName()),
                         first.getUser().getProfileType().toString()) : null,
-                        first.getId().equals(userId),
+                        first.getUser() != null && first.getUser().getId().equals(userId),
                         first.getCreatedAt().toString(),
-                        first.getUpdatedAt().toString()
+                        first.getUpdatedAt().toString(),
+                        first.getMaterials() == null? List.of() : first.getMaterials().stream().map(m -> m.getFileUrl()).toList()
                     ) : null;
         
         ConversationResponseDTO latestCon = latest != null ? new ConversationResponseDTO(
                         latest.getId(),
                         latest.getMessage(),
                         latest.getUser() != null ? new ConversationResponseDTO.AuthorDTO((latest.getUser().getCamper() != null ? latest.getUser().getCamper().getName() : latest.getUser().getStaff().getName()), latest.getUser().getProfileType().toString()) : null,
-                        latest.getId().equals(userId),
+                        latest.getUser() != null && latest.getUser().getId().equals(userId),
                         latest.getCreatedAt().toString(),
-                        latest.getUpdatedAt().toString()
+                        latest.getUpdatedAt().toString(),
+                        latest.getMaterials() == null? List.of() : latest.getMaterials().stream().map(m -> m.getFileUrl()).toList()
                     ) : null;
         
         return new BoardResponseDTO(
@@ -164,6 +169,7 @@ public class BoardService {
         return boardRepository.findByCreatorIdAndResolvedAndSubject(userId, resolved, subject, pageable);
     }
 
+    @Transactional
     public GetAllBoardResponseDTO getAllBoardByQuery(Long userId,GetAllBoard_ConversationQueryDTO dto) {
         try {
             Page<Board> boardPage;
@@ -252,6 +258,7 @@ public class BoardService {
         }
     }
 
+    @Transactional
     public CRU_BoardResponseDTO getSpecificBoard(Long userId, Long boardId) {
         return boardRepository.findById(boardId)
                 .map(board -> convertBoardToDTO(board, userId))
@@ -267,6 +274,7 @@ public class BoardService {
         return new GetAllBoardsUpdateTimeResponseDTO("success", data);
     }
 
+    @Transactional
     public CRU_BoardResponseDTO createBoard(Long userId, CreateBoardRequestDTO dto) {
         User author = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
@@ -277,9 +285,12 @@ public class BoardService {
                 .creator(author)
                 .resolved(false)
                 .build());
+
+        apiService.postLineNotify(board, userId).subscribe();
         return new CRU_BoardResponseDTO("success",convertBoardToDTO(board, userId));
     }
 
+    @Transactional
     public CRU_BoardResponseDTO updateBoard(Long boardId, Long userId, UpdateBoardRequestDTO dto) {
         Board board = boardRepository.findById(boardId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Board not found"));

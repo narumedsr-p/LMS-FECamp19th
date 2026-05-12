@@ -20,7 +20,7 @@ import java.util.List;
 @Builder
 @AttributeOverride(name = "id", column = @Column(name = "conversation_id"))
 public class Conversation extends BaseEntity {
-    @Column(nullable = false)
+    // @Column(nullable = false)
     private String message;
 
     @ManyToOne

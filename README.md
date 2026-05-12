@@ -33,9 +33,4 @@ README
         
 4.  Testing: Use Postman or any API client to test endpoints at: http://localhost:8000/api/...
 
-5.  Down docker
-    ``` bash
-    docker compose -f docker-compose.yaml -f docker-compose.dev.yaml down
-    ```
-
 **Questions?** Contact **Pao #2 CP**
