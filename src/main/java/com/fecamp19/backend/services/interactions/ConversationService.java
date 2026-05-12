@@ -165,73 +165,76 @@ public class ConversationService {
     }
 
     public CU_ConversationResponseDTO updateConversation(Long conversationId,Long userId, UpdateConversationRequestDTO body, List<MultipartFile> files) {
+        if(body == null && files == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please provide at least one field (message or files) to update");
+        }
         Conversation conversation = conversationRepository.findById(conversationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Conversation not found"));
         Board board = conversation.getBoard();
         if (!conversation.getUser().getId().equals(userId)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Conversation isn't owned by this user");
         }
-        if (body != null && body.message() != null && !body.message().isEmpty()) {
+        if (body != null && body.message() != null) {
             conversation.setMessage(body.message());
         }
 
         Conversation updatedConversation = conversationRepository.save(conversation);
-
-        if(files != null && !files.isEmpty()) {
+        
+        if(files != null || (body != null && body.emptyUrl())) {
             conversation.getMaterials().forEach(material -> {
                try {
-                    s3StorageService.deleteFile(material.getFileKey());
-                    materialRepository.delete(material);
+                   s3StorageService.deleteFile(material.getFileKey());
+                   materialRepository.delete(material);
                 } catch (Exception e) {
                     throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to delete file");
                 } 
             });
 
-            List<Material> materials = files == null || files.isEmpty() ? List.of() : 
-                        (
-                            files.stream().map(
-                            multipartFile -> {
-                                try {
-                                    S3UploadResponse response = s3StorageService.uploadFile(multipartFile);
-                                    
-                                    Material material = Material.builder()
-                                    .title(board.getTopic())
-                                    .description(board.getDescription())
-                                    .fileName(multipartFile.getOriginalFilename())
-                                    .fileType(multipartFile.getContentType())
-                                    .fileSize((int) multipartFile.getSize())
-                                    .fileUrl(response.fileUrl())
-                                    .fileKey(response.fileKey())
-                                    .conversation(conversation)
-                                    .board(board)
-                                    .build();
-    
-                                    materialRepository.save(material);
-                                    return material;
-                                } catch (Exception e) {
-                                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to upload file");
-                                }
-                            }
-                        ).toList());
-            updatedConversation.setMaterials(materials);
+            List<Material> materials = (body != null && body.emptyUrl()) ? List.of() : 
+                (
+                    files.stream().map(
+                    multipartFile -> {
+                        try {
+                            S3UploadResponse response = s3StorageService.uploadFile(multipartFile);
+                            
+                            Material material = Material.builder()
+                            .title(board.getTopic())
+                            .description(board.getDescription())
+                            .fileName(multipartFile.getOriginalFilename())
+                            .fileType(multipartFile.getContentType())
+                            .fileSize((int) multipartFile.getSize())
+                            .fileUrl(response.fileUrl())
+                            .fileKey(response.fileKey())
+                            .conversation(conversation)
+                            .board(board)
+                            .build();
+                            
+                            materialRepository.save(material);
+                            return material;
+                        } catch (Exception e) {
+                            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to upload file" + files.isEmpty());
+                        }
+                    }
+                ).toList());
+                updatedConversation.setMaterials(materials);
+            }
+
+            board.setUpdatedAt(updatedConversation.getUpdatedAt());
+            boardRepository.save(board); // update board updatedAt
+            
+            return new CU_ConversationResponseDTO("success",convertConversationToDTO(updatedConversation, userId));
         }
-
-        board.setUpdatedAt(updatedConversation.getUpdatedAt());
-        boardRepository.save(board); // update board updatedAt
-
-        return new CU_ConversationResponseDTO("success",convertConversationToDTO(updatedConversation, userId));
-    }
-
-    public void deleteConversation(Long conversationId, Long userId) {
-        Conversation conversation = conversationRepository.findById(conversationId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Conversation not found"));
-        Board board = conversation.getBoard();
+        
+        public void deleteConversation(Long conversationId, Long userId) {
+            Conversation conversation = conversationRepository.findById(conversationId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Conversation not found"));
+            Board board = conversation.getBoard();
         if (conversation.getUser().getId().equals(userId)) {
             List<Material> materials = conversation.getMaterials();
             for(Material material : materials) {
                 s3StorageService.deleteFile(material.getFileKey());
             }
-
+            
             conversationRepository.delete(conversation);
             board.setUpdatedAt(LocalDateTime.now());
             boardRepository.save(board); // update board updatedAt

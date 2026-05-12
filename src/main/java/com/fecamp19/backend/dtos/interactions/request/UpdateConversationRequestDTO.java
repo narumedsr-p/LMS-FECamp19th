@@ -9,5 +9,5 @@ import jakarta.validation.constraints.Pattern;
 public record UpdateConversationRequestDTO(
         @Pattern(regexp = ".*\\S.*", message = "Message cannot be blank")
         String message,
-        List<MultipartFile> multipartFiles
+        boolean emptyUrl
 ) {}
