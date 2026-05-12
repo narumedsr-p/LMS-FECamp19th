@@ -2,6 +2,7 @@ package com.fecamp19.backend.services.interactions;
 
 import java.util.List;
 
+import org.hibernate.boot.model.internal.Nullability;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -44,12 +45,26 @@ public class BoardService {
     private ApiService apiService;
 
     private BoardResponseDTO convertBoardToDTO(Board board, Long userId) {
-        Pageable pageable_first = PageRequest.of(0, 1, Sort.Direction.ASC, "createdAt");
-        Pageable pageable_latest = PageRequest.of(0, 1, Sort.Direction.DESC, "createdAt");
-        List<Conversation> f = conversationRepository.findByBoardId(board.getId(), pageable_first).toList();
-        List<Conversation> l = conversationRepository.findByBoardId(board.getId(), pageable_latest).toList();
-        Conversation first = f.isEmpty() ? null : f.get(0);
-        Conversation latest = l.isEmpty() ? null : l.get(0);
+        Conversation first = null;
+        Conversation latest = null;
+        List<Conversation> l = conversationRepository.findByBoardId(board.getId());
+        for(int i = 0; i < (int)l.size(); ++i) {
+            if(first == null) {
+                first = l.get(i);
+            } else {
+                if(first.getCreatedAt().compareTo(l.get(i).getCreatedAt()) > 0) {
+                    first = l.get(i);
+                }
+            }
+
+            if(latest == null) {
+                latest = l.get(i);
+            } else {
+                if(latest.getCreatedAt().compareTo(l.get(i).getCreatedAt()) < 0) {
+                    latest = l.get(i);
+                }
+            }
+        }
 
         ConversationResponseDTO firstCon = first != null ? new ConversationResponseDTO(
                         first.getId(),
@@ -71,7 +86,7 @@ public class BoardService {
                         latest.getUpdatedAt().toString(),
                         latest.getMaterials() == null? List.of() : latest.getMaterials().stream().map(m -> m.getFileUrl()).toList()
                     ) : null;
-        
+
         return new BoardResponseDTO(
                 board.getId(),
                 board.getSubject().toString(),
@@ -215,7 +230,7 @@ public class BoardService {
                         if(dto.page() == null || dto.limit() == null) {
                             boardPage = getAllBoardsWithSpecificSubject(null, null, subject);
                         } else {
-                            boardPage = getAllBoardsWithSpecificSubject(dto.page() - 1, dto.limit(), subject);
+                            boardPage = getAllBoardsWithSpecificSubject(dto.page() - 1, dto.limit(), subject);  
                         }
                     } else {
                         if(dto.page() == null || dto.limit() == null) {
