@@ -2,6 +2,19 @@ package com.fecamp19.backend.controllers.interactions;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.fecamp19.backend.dtos.iam.UserPrincipal;
 import com.fecamp19.backend.dtos.interactions.request.CreateConversationRequestDTO;
 import com.fecamp19.backend.dtos.interactions.request.GetAllBoard_ConversationQueryDTO;
@@ -12,13 +25,6 @@ import com.fecamp19.backend.services.interactions.ConversationService;
 
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 public class ConversationController {
@@ -41,10 +47,11 @@ public class ConversationController {
     public ResponseEntity<CU_ConversationResponseDTO> createConversation(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable("boardId") Long boardId,
-            @ModelAttribute CreateConversationRequestDTO body
+            @RequestPart(value = "jsonData", required = false) CreateConversationRequestDTO body,
+            @RequestPart(value = "multipartFiles", required = false) List<MultipartFile> files
     ) {
         Long user_id = principal.id();
-        CU_ConversationResponseDTO result = conversationService.createConversation(boardId,user_id, body);
+        CU_ConversationResponseDTO result = conversationService.createConversation(boardId,user_id, body, files);
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 
@@ -53,10 +60,11 @@ public class ConversationController {
     public ResponseEntity<CU_ConversationResponseDTO> updateConversation(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable("conversationId") Long conversationId,
-            @ModelAttribute UpdateConversationRequestDTO body
+            @RequestPart(value = "jsonData", required = false) UpdateConversationRequestDTO body,
+            @RequestPart(value = "multipartFiles", required = false) List<MultipartFile> files
     ) {
         Long user_id = principal.id();
-        CU_ConversationResponseDTO result = conversationService.updateConversation(conversationId,user_id, body);
+        CU_ConversationResponseDTO result = conversationService.updateConversation(conversationId,user_id, body, files);
         return ResponseEntity.status(HttpStatus.OK).body(result);
     }
 

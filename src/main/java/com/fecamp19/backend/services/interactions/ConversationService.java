@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.fecamp19.backend.dtos.interactions.request.CreateConversationRequestDTO;
@@ -116,21 +117,21 @@ public class ConversationService {
         }
     }
 
-    public CU_ConversationResponseDTO createConversation(Long boardId,Long userId, CreateConversationRequestDTO body) {
+    public CU_ConversationResponseDTO createConversation(Long boardId,Long userId, CreateConversationRequestDTO body, List<MultipartFile> files) {
         Board board = boardRepository.findById(boardId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Board not found"));
         User user =  userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found"));
         Conversation conversation = conversationRepository.save(Conversation.builder()
-                .message(body.message())
+                .message((body == null || body.message() == null) ? "" : body.message())
                 .user(user)
                 .materials(null)
                 .board(board)
                 .build());
 
-        List<Material> materials = body.multipartFiles() == null || body.multipartFiles().isEmpty() ? List.of() : 
+        List<Material> materials = files == null || files.isEmpty() ? List.of() : 
                     (
-                        body.multipartFiles().stream().map(
+                        files.stream().map(
                         multipartFile -> {
                             try {
                                 S3UploadResponse response = s3StorageService.uploadFile(multipartFile);
@@ -163,55 +164,58 @@ public class ConversationService {
         return new CU_ConversationResponseDTO("success",convertConversationToDTO(conversation, userId));
     }
 
-    public CU_ConversationResponseDTO updateConversation(Long conversationId,Long userId, UpdateConversationRequestDTO body) {
+    public CU_ConversationResponseDTO updateConversation(Long conversationId,Long userId, UpdateConversationRequestDTO body, List<MultipartFile> files) {
         Conversation conversation = conversationRepository.findById(conversationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Conversation not found"));
         Board board = conversation.getBoard();
         if (!conversation.getUser().getId().equals(userId)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Conversation isn't owned by this user");
         }
-        if (body.message() != null && !body.message().isEmpty()) {
+        if (body != null && body.message() != null && !body.message().isEmpty()) {
             conversation.setMessage(body.message());
         }
 
-        conversation.getMaterials().forEach(material -> {
-           try {
-                s3StorageService.deleteFile(material.getFileKey());
-                materialRepository.delete(material);
-           } catch (Exception e) {
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to delete file");
-           } 
-        });
-
-        List<Material> materials = body.multipartFiles() == null || body.multipartFiles().isEmpty() ? List.of() : 
-                    (
-                        body.multipartFiles().stream().map(
-                        multipartFile -> {
-                            try {
-                                S3UploadResponse response = s3StorageService.uploadFile(multipartFile);
-                                
-                                Material material = Material.builder()
-                                .title(board.getTopic())
-                                .description(board.getDescription())
-                                .fileName(multipartFile.getOriginalFilename())
-                                .fileType(multipartFile.getContentType())
-                                .fileSize((int) multipartFile.getSize())
-                                .fileUrl(response.fileUrl())
-                                .fileKey(response.fileKey())
-                                .conversation(conversation)
-                                .board(board)
-                                .build();
-
-                                materialRepository.save(material);
-                                return material;
-                            } catch (Exception e) {
-                                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to upload file");
-                            }
-                        }
-                    ).toList());
-
         Conversation updatedConversation = conversationRepository.save(conversation);
-        updatedConversation.setMaterials(materials);
+
+        if(files != null && !files.isEmpty()) {
+            conversation.getMaterials().forEach(material -> {
+               try {
+                    s3StorageService.deleteFile(material.getFileKey());
+                    materialRepository.delete(material);
+                } catch (Exception e) {
+                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to delete file");
+                } 
+            });
+
+            List<Material> materials = files == null || files.isEmpty() ? List.of() : 
+                        (
+                            files.stream().map(
+                            multipartFile -> {
+                                try {
+                                    S3UploadResponse response = s3StorageService.uploadFile(multipartFile);
+                                    
+                                    Material material = Material.builder()
+                                    .title(board.getTopic())
+                                    .description(board.getDescription())
+                                    .fileName(multipartFile.getOriginalFilename())
+                                    .fileType(multipartFile.getContentType())
+                                    .fileSize((int) multipartFile.getSize())
+                                    .fileUrl(response.fileUrl())
+                                    .fileKey(response.fileKey())
+                                    .conversation(conversation)
+                                    .board(board)
+                                    .build();
+    
+                                    materialRepository.save(material);
+                                    return material;
+                                } catch (Exception e) {
+                                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to upload file");
+                                }
+                            }
+                        ).toList());
+            updatedConversation.setMaterials(materials);
+        }
+
         board.setUpdatedAt(updatedConversation.getUpdatedAt());
         boardRepository.save(board); // update board updatedAt
 
