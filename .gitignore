@@ -43,3 +43,4 @@ SeedSQL
 .vim
 localstack
 *.pem
+.DS_Store
