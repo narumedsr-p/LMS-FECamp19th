@@ -45,8 +45,8 @@ public class BoardService {
         Pageable pageable_latest = PageRequest.of(0, 1, Sort.Direction.DESC, "createdAt");
         List<Conversation> f = conversationRepository.findByBoardId(board.getId(), pageable_first).toList();
         List<Conversation> l = conversationRepository.findByBoardId(board.getId(), pageable_latest).toList();
-        Conversation first = f.isEmpty()? null : conversationRepository.findByBoardId(board.getId(), pageable_first).toList().get(0);
-        Conversation latest = l.isEmpty() ? null : conversationRepository.findByBoardId(board.getId(), pageable_latest).toList().get(0);
+        Conversation first = f.isEmpty() ? null : f.get(0);
+        Conversation latest = l.isEmpty() ? null : l.get(0);
 
         ConversationResponseDTO firstCon = first != null ? new ConversationResponseDTO(
                         first.getId(),
