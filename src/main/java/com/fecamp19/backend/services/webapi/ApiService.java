@@ -100,19 +100,7 @@ public class ApiService {
         }
 
         if(!hasVCK) {
-            staffLineIds = userRepository.findAll().stream()
-                .filter(user -> {
-                    if(!userId.equals(user.getId()) && user.getStaff() != null) {
-                        for(UserRole ur : user.getRoles()) {
-                            if(ur.getRole().getRoleName() == ROLE.VCK) {
-                                return true;
-                            }
-                        }
-                    }
-                    return false;
-                })
-                .map(user -> user.getStaff().getIdLine())
-                .toList();
+            staffLineIds = userRepository.findStaffLineIdsByRole(ROLE.VCK, userId);
         }
 
         LineNotifyRequestDTO request = new LineNotifyRequestDTO(
