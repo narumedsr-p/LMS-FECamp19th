@@ -2,6 +2,7 @@ package com.fecamp19.backend.services.interactions;
 
 import java.util.List;
 
+import org.hibernate.boot.model.internal.Nullability;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -184,7 +185,7 @@ public class BoardService {
                         if(dto.page() == null || dto.limit() == null) {
                             boardPage = getAllBoardsWithSpecificSubject(null, null, subject);
                         } else {
-                            boardPage = getAllBoardsWithSpecificSubject(dto.page() - 1, dto.limit(), subject);
+                            boardPage = getAllBoardsWithSpecificSubject(dto.page() - 1, dto.limit(), subject);  
                         }
                     } else {
                         if(dto.page() == null || dto.limit() == null) {
