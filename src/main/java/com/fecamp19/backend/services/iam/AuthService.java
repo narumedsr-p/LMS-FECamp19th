@@ -2,14 +2,9 @@ package com.fecamp19.backend.services.iam;
 
 import com.fecamp19.backend.dtos.iam.UserPrincipal;
 import com.fecamp19.backend.dtos.iam.request.LoginRequestDTO;
-import com.fecamp19.backend.dtos.iam.request.UpdateProfileRequestDTO;
 import com.fecamp19.backend.dtos.iam.response.*;
 import com.fecamp19.backend.enums.PROFILETYPE;
-import com.fecamp19.backend.models.iam.Camper;
-import com.fecamp19.backend.models.iam.Staff;
 import com.fecamp19.backend.models.iam.User;
-import com.fecamp19.backend.repositories.iam.CamperRepository;
-import com.fecamp19.backend.repositories.iam.StaffRepository;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -40,12 +35,6 @@ public class AuthService {
 
     @Autowired
     private UserRepository userRepository;
-
-    @Autowired
-    private CamperRepository camperRepository;
-
-    @Autowired
-    private StaffRepository staffRepository;
 
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
