@@ -17,4 +17,7 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
     List<Conversation> findByBoardId(@Param("boardId") Long boardId);
     @Query("SELECT c FROM Conversation c where c.board.id = :boardId")
     Page<Conversation> findByBoardId(@Param("boardId") Long boardId,Pageable pageable);
+
+    @Query("SELECT DISTINCT c FROM Conversation c LEFT JOIN FETCH c.user u LEFT JOIN FETCH u.camper LEFT JOIN FETCH u.staff WHERE c.board.id IN :boardIds ORDER BY c.createdAt ASC")
+    List<Conversation> findByBoardIdInWithUser(@Param("boardIds") List<Long> boardIds);
 }

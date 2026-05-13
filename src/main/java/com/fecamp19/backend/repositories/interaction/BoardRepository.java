@@ -1,5 +1,6 @@
 package com.fecamp19.backend.repositories.interaction;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.jspecify.annotations.NullMarked;
@@ -45,4 +46,7 @@ public interface BoardRepository extends JpaRepository<Board, Long> {
     @Override
     @Query("SELECT b FROM Board b LEFT JOIN FETCH b.creator c LEFT JOIN FETCH c.camper LEFT JOIN FETCH c.staff WHERE b.id = :boardId")
     Optional<Board> findById(@Param("boardId") Long boardId);
+
+    @Query("SELECT b.id, b.updatedAt FROM Board b")
+    List<Object[]> findAllIdAndUpdatedAt();
 }

@@ -20,12 +20,10 @@ import com.fecamp19.backend.dtos.interactions.response.GetAllBoardResponseDTO;
 import com.fecamp19.backend.dtos.interactions.response.GetAllBoardsUpdateTimeResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.BoardResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.BoardUpdateTimeResponseDTO;
-import com.fecamp19.backend.dtos.interactions.utils.ConversationResponseDTO;
 import com.fecamp19.backend.dtos.interactions.utils.MetaDTO;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.iam.User;
 import com.fecamp19.backend.models.interaction.Board;
-import com.fecamp19.backend.models.interaction.Conversation;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import com.fecamp19.backend.repositories.interaction.BoardRepository;
 import com.fecamp19.backend.repositories.interaction.ConversationRepository;
@@ -45,48 +43,6 @@ public class BoardService {
     private ApiService apiService;
 
     private BoardResponseDTO convertBoardToDTO(Board board, Long userId) {
-        Conversation first = null;
-        Conversation latest = null;
-        // List<Conversation> l = conversationRepository.findByBoardId(board.getId());
-        // for(int i = 0; i < (int)l.size(); ++i) {
-        //     if(first == null) {
-        //         first = l.get(i);
-        //     } else {
-        //         if(first.getCreatedAt().compareTo(l.get(i).getCreatedAt()) > 0) {
-        //             first = l.get(i);
-        //         }
-        //     }
-
-        //     if(latest == null) {
-        //         latest = l.get(i);
-        //     } else {
-        //         if(latest.getCreatedAt().compareTo(l.get(i).getCreatedAt()) < 0) {
-        //             latest = l.get(i);
-        //         }
-        //     }
-        // }
-
-        ConversationResponseDTO firstCon = first != null ? new ConversationResponseDTO(
-                        first.getId(),
-                        first.getMessage(),
-                        first.getUser() != null ? new ConversationResponseDTO.AuthorDTO((first.getUser().getCamper() != null ? first.getUser().getCamper().getName() : first.getUser().getStaff().getName()),
-                        first.getUser().getProfileType().toString()) : null,
-                        first.getUser() != null && first.getUser().getId().equals(userId),
-                        first.getCreatedAt().toString(),
-                        first.getUpdatedAt().toString(),
-                        first.getMaterials() == null? List.of() : first.getMaterials().stream().map(m -> m.getFileUrl()).toList()
-                    ) : null;
-        
-        ConversationResponseDTO latestCon = latest != null ? new ConversationResponseDTO(
-                        latest.getId(),
-                        latest.getMessage(),
-                        latest.getUser() != null ? new ConversationResponseDTO.AuthorDTO((latest.getUser().getCamper() != null ? latest.getUser().getCamper().getName() : latest.getUser().getStaff().getName()), latest.getUser().getProfileType().toString()) : null,
-                        latest.getUser() != null && latest.getUser().getId().equals(userId),
-                        latest.getCreatedAt().toString(),
-                        latest.getUpdatedAt().toString(),
-                        latest.getMaterials() == null? List.of() : latest.getMaterials().stream().map(m -> m.getFileUrl()).toList()
-                    ) : null;
-
         return new BoardResponseDTO(
                 board.getId(),
                 board.getSubject().toString(),
@@ -94,11 +50,10 @@ public class BoardService {
                 board.getDescription(),
                 board.getCreator() != null ? (board.getCreator().getCamper() != null ? board.getCreator().getCamper().getName() : (board.getCreator().getStaff() != null ? board.getCreator().getStaff().getName() : null)) : null,
                 board.getCreator() != null ? (board.getCreator().getCamper() != null ? board.getCreator().getCamper().getSurname() : (board.getCreator().getStaff() != null ? board.getCreator().getStaff().getSurname() : null)) : null,
-                firstCon,
-                latestCon,
+                null,
+                null,
                 board.getResolved() != null ? board.getResolved() : false,
-                // board.getCreator() != null ? board.getCreator().getId() : null,
-                board.getCreator() != null ? board.getCreator().getId().equals(userId) : false, // required by frontend
+                board.getCreator() != null ? board.getCreator().getId().equals(userId) : false,
                 board.getCreatedAt().toString(),
                 board.getUpdatedAt().toString()
         );
@@ -257,13 +212,12 @@ public class BoardService {
             }
             List<BoardResponseDTO> data = boardPage.getContent().stream()
                     .map(board -> convertBoardToDTO(board, userId))
-                    // .filter(board -> (dto.resolved() != null? board.resolved() == dto.resolved() : true)) // required by frontend
                     .toList();
             MetaDTO meta = new MetaDTO(
-                    (int) boardPage.getTotalElements(), // totalItems
-                    boardPage.getSize(),                // limit (k)
-                    boardPage.getTotalPages(),          // totalPages
-                    boardPage.getNumber() + 1           // currentPage
+                    (int) boardPage.getTotalElements(),
+                    boardPage.getSize(),
+                    boardPage.getTotalPages(),
+                    boardPage.getNumber() + 1
             );
             return new GetAllBoardResponseDTO("success", data, meta);
         } catch (Exception e) {
@@ -282,9 +236,9 @@ public class BoardService {
     }
 
     public GetAllBoardsUpdateTimeResponseDTO getAllBoardsUpdateTime(Long userId) {
-        List<BoardUpdateTimeResponseDTO> data = boardRepository.findAll()
+        List<BoardUpdateTimeResponseDTO> data = boardRepository.findAllIdAndUpdatedAt()
                 .stream()
-                .map(board -> new BoardUpdateTimeResponseDTO(board.getId(), board.getUpdatedAt().toString()))
+                .map(row -> new BoardUpdateTimeResponseDTO((Long) row[0], row[1].toString()))
                 .toList();
         return new GetAllBoardsUpdateTimeResponseDTO("success", data);
     }
@@ -302,7 +256,7 @@ public class BoardService {
                 .build());
 
         apiService.postLineNotify(board, userId).subscribe();
-        return new CRU_BoardResponseDTO("success",convertBoardToDTO(board, userId));
+        return new CRU_BoardResponseDTO("success", convertBoardToDTO(board, userId));
     }
 
     @Transactional
