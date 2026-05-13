@@ -25,4 +25,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT u.staff.idLine FROM User u JOIN u.roles ur JOIN ur.role r " +
            "WHERE r.roleName = :role AND u.id <> :excludeUserId AND u.staff IS NOT NULL AND u.staff.idLine IS NOT NULL")
     List<String> findStaffLineIdsByRole(@Param("role") ROLE role, @Param("excludeUserId") Long excludeUserId);
+
+    @Query("SELECT DISTINCT u FROM User u " +
+           "LEFT JOIN FETCH u.roles ur " +
+           "LEFT JOIN FETCH ur.role r " +
+           "LEFT JOIN FETCH r.rolePermissions rp " +
+           "LEFT JOIN FETCH rp.permission")
+    List<User> findAllWithRoles();
 }
