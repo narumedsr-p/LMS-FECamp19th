@@ -48,8 +48,8 @@ public class ApiService {
 
         User boardOwner = board.getCreator();
         String ownerLineId = boardOwner.getCamper() == null ?
-            boardOwner.getStaff().getIdLine() :
-            boardOwner.getCamper().getIdLine();
+            boardOwner.getStaff().getLineUserId() :
+            boardOwner.getCamper().getLineUserId();
         String ownerName = boardOwner.getCamper() == null ?
             boardOwner.getStaff().getName() :
             boardOwner.getCamper().getName();
@@ -57,8 +57,8 @@ public class ApiService {
         User replyUser = userRepository.findById(userId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         String replyUserLineId = replyUser.getCamper() == null ?
-            replyUser.getStaff().getIdLine() :
-            replyUser.getCamper().getIdLine();
+            replyUser.getStaff().getLineUserId() :
+            replyUser.getCamper().getLineUserId();
 
         Set<String> camperSet = new HashSet<>();
         Set<String> staffSet = new HashSet<>();
@@ -74,14 +74,14 @@ public class ApiService {
             }
 
             if(c.getUser().getStaff() == null) {
-                camperSet.add(c.getUser().getCamper().getIdLine());
+                camperSet.add(c.getUser().getCamper().getLineUserId());
             } else {
                 for(UserRole ur : c.getUser().getRoles()) {
                     if(ur.getRole().getRoleName() == ROLE.VCK) {
                         hasVCK = true;
                     }
                 }
-                staffSet.add(c.getUser().getStaff().getIdLine());
+                staffSet.add(c.getUser().getStaff().getLineUserId());
             }
             
             if(latestConv == null) {
@@ -143,7 +143,7 @@ public class ApiService {
         Baan baan = classroom.getBaan();
 
         List<String> userLineIds = baan.getCampers().stream()
-                .map(Camper::getIdLine)
+                .map(Camper::getLineUserId)
                 .filter(Objects::nonNull)
                 .toList();
 

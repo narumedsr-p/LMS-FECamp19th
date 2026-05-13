@@ -81,8 +81,14 @@ public class Camper extends BaseEntity {
     @Column(name = "contact_email")
     private String contactEmail;
 
+    // LINE social handle from registration form (e.g. "np12345"). Contact info only.
     @Column(name = "id_line")
     private String idLine;
+
+    // LINE chatbot user ID (format: Uxxxxxxxx). Set via POST /api/line/users
+    // when the user links their LINE account through the chatbot. NULL until then.
+    @Column(name = "line_user_id")
+    private String lineUserId;
 
     @Column(name = "medicine")
     private String medicine;
