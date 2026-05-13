@@ -8,6 +8,9 @@ import com.fecamp19.backend.repositories.iam.UserRepository;
 import jakarta.validation.constraints.NotNull;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -21,14 +24,24 @@ import java.util.Set;
 public class CustomDetailsService implements UserDetailsService {
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private CacheManager cacheManager;
 
     // AuthenticationProvider call -> SecurityContextHolder check @PreAuthorize
     @Override
+    @Cacheable(value = "userDetails", key = "#username")
     @NullMarked
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepository.findByUsernameWithRoles(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
         return buildUserDetails(user);
+    }
+
+    public void warmupCache() {
+        Cache cache = cacheManager.getCache("userDetails");
+        if (cache == null) return;
+        userRepository.findAllWithRoles()
+                .forEach(user -> cache.put(user.getUsername(), buildUserDetails(user)));
     }
 
     private UserDetails buildUserDetails(User user) {
