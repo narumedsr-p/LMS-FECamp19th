@@ -38,6 +38,15 @@ public class AuthService {
     @Autowired
     private AuthenticationManager authenticationManager;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private CamperRepository camperRepository;
+
+    @Autowired
+    private StaffRepository staffRepository;
+
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     public LoginResponseDTO login(
@@ -59,10 +68,25 @@ public class AuthService {
                     .map(GrantedAuthority::getAuthority)
                     .toList();
 
+            Long baanId;
+            User user = userRepository.findByUsername(auth.getName())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+            if (user.getProfileType().equals(PROFILETYPE.CAMPER)) {
+                baanId = user.getCamper().getBaan().getId();
+            } else if (user.getProfileType().equals(PROFILETYPE.STAFF)) {
+                baanId = user.getStaff().getBaan().getId();
+            } else  {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid user profile");
+            }
+
             UserDataLoginDTO userData = new UserDataLoginDTO(
                     auth.getName(),
-                    roles
+                    roles,
+                    user.getProfileType(),
+                    baanId,
+                    user.getId()
             );
+
 
             return new LoginResponseDTO(
                     "success",
@@ -89,10 +113,26 @@ public class AuthService {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
-        return new UserDataLoginDTO(
+        Long baanId;
+        User user = userRepository.findByUsername(principal.getUsername())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getProfileType().equals(PROFILETYPE.CAMPER)) {
+            baanId = user.getCamper().getBaan().getId();
+        } else if (user.getProfileType().equals(PROFILETYPE.STAFF)) {
+            baanId = user.getStaff().getBaan().getId();
+        } else  {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid user profile");
+        }
+
+        UserDataLoginDTO userData = new UserDataLoginDTO(
                 principal.getUsername(),
-                roles
+                roles,
+                user.getProfileType(),
+                baanId,
+                user.getId()
         );
+
+        return userData;
     }
 
     public LogoutResponseDTO logout(HttpServletRequest request,HttpServletResponse response,Authentication auth) {
