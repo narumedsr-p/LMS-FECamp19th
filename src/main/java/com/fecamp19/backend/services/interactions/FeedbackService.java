@@ -100,9 +100,7 @@ public class FeedbackService {
         
         feedbackRepository.save(feedbackToInsert);
 
-        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, feedbackToInsert.getId() + "");
-        
-        // return new CU_FeedbackResponseDTO("success", convertFeedbackToDTO(feedbackToInsert));
+        return new CU_FeedbackResponseDTO("success", convertFeedbackToDTO(feedbackToInsert));
     }
 
     // I think update feedback is a bit weird to have.

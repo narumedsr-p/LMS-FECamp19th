@@ -1,6 +1,8 @@
 package com.fecamp19.backend.services.interactions;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -43,14 +45,7 @@ public class BoardService {
     @Autowired
     private ApiService apiService;
 
-    private BoardResponseDTO convertBoardToDTO(Board board, Long userId) {
-        Pageable pageable_first = PageRequest.of(0, 1, Sort.Direction.ASC, "createdAt");
-        Pageable pageable_latest = PageRequest.of(0, 1, Sort.Direction.DESC, "createdAt");
-        List<Conversation> f = conversationRepository.findByBoardId(board.getId(), pageable_first).toList();
-        List<Conversation> l = conversationRepository.findByBoardId(board.getId(), pageable_latest).toList();
-        Conversation first = f.isEmpty() ? null : f.get(0);
-        Conversation latest = l.isEmpty() ? null : l.get(0);
-
+    private BoardResponseDTO convertBoardToDTO(Board board, Long userId, Conversation first, Conversation latest) {
         ConversationResponseDTO firstCon = first != null ? new ConversationResponseDTO(
                         first.getId(),
                         first.getMessage(),
@@ -61,7 +56,7 @@ public class BoardService {
                         first.getUpdatedAt().toString(),
                         first.getMaterials() == null? List.of() : first.getMaterials().stream().map(m -> m.getFileUrl()).toList()
                     ) : null;
-        
+
         ConversationResponseDTO latestCon = latest != null ? new ConversationResponseDTO(
                         latest.getId(),
                         latest.getMessage(),
@@ -71,7 +66,7 @@ public class BoardService {
                         latest.getUpdatedAt().toString(),
                         latest.getMaterials() == null? List.of() : latest.getMaterials().stream().map(m -> m.getFileUrl()).toList()
                     ) : null;
-        
+
         return new BoardResponseDTO(
                 board.getId(),
                 board.getSubject().toString(),
@@ -82,11 +77,20 @@ public class BoardService {
                 firstCon,
                 latestCon,
                 board.getResolved() != null ? board.getResolved() : false,
-                // board.getCreator() != null ? board.getCreator().getId() : null,
-                board.getCreator() != null ? board.getCreator().getId().equals(userId) : false, // required by frontend
+                board.getCreator() != null ? board.getCreator().getId().equals(userId) : false,
                 board.getCreatedAt().toString(),
                 board.getUpdatedAt().toString()
         );
+    }
+
+    private Conversation fetchFirst(Long boardId) {
+        Pageable p = PageRequest.of(0, 1, Sort.Direction.ASC, "createdAt");
+        return conversationRepository.findByBoardId(boardId, p).stream().findFirst().orElse(null);
+    }
+
+    private Conversation fetchLatest(Long boardId) {
+        Pageable p = PageRequest.of(0, 1, Sort.Direction.DESC, "createdAt");
+        return conversationRepository.findByBoardId(boardId, p).stream().findFirst().orElse(null);
     }
 
     private Page<Board> getAllBoards(Integer page, Integer size) {
@@ -240,15 +244,26 @@ public class BoardService {
                     }
                 }
             }
+
+            List<Long> boardIds = boardPage.getContent().stream().map(Board::getId).toList();
+            Map<Long, List<Conversation>> convsByBoard = boardIds.isEmpty() ? Map.of() :
+                    conversationRepository.findByBoardIdInWithUser(boardIds).stream()
+                            .collect(Collectors.groupingBy(c -> c.getBoard().getId()));
+
             List<BoardResponseDTO> data = boardPage.getContent().stream()
-                    .map(board -> convertBoardToDTO(board, userId))
-                    // .filter(board -> (dto.resolved() != null? board.resolved() == dto.resolved() : true)) // required by frontend
+                    .map(board -> {
+                        List<Conversation> convs = convsByBoard.getOrDefault(board.getId(), List.of());
+                        Conversation first = convs.isEmpty() ? null : convs.get(0);
+                        Conversation latest = convs.isEmpty() ? null : convs.get(convs.size() - 1);
+                        return convertBoardToDTO(board, userId, first, latest);
+                    })
                     .toList();
+
             MetaDTO meta = new MetaDTO(
-                    (int) boardPage.getTotalElements(), // totalItems
-                    boardPage.getSize(),                // limit (k)
-                    boardPage.getTotalPages(),          // totalPages
-                    boardPage.getNumber() + 1           // currentPage
+                    (int) boardPage.getTotalElements(),
+                    boardPage.getSize(),
+                    boardPage.getTotalPages(),
+                    boardPage.getNumber() + 1
             );
             return new GetAllBoardResponseDTO("success", data, meta);
         } catch (Exception e) {
@@ -261,15 +276,15 @@ public class BoardService {
     @Transactional
     public CRU_BoardResponseDTO getSpecificBoard(Long userId, Long boardId) {
         return boardRepository.findById(boardId)
-                .map(board -> convertBoardToDTO(board, userId))
+                .map(board -> convertBoardToDTO(board, userId, fetchFirst(boardId), fetchLatest(boardId)))
                 .map(dto -> new CRU_BoardResponseDTO("success", dto))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Board not found"));
     }
 
     public GetAllBoardsUpdateTimeResponseDTO getAllBoardsUpdateTime(Long userId) {
-        List<BoardUpdateTimeResponseDTO> data = boardRepository.findAll()
+        List<BoardUpdateTimeResponseDTO> data = boardRepository.findAllIdAndUpdatedAt()
                 .stream()
-                .map(board -> new BoardUpdateTimeResponseDTO(board.getId(), board.getUpdatedAt().toString()))
+                .map(row -> new BoardUpdateTimeResponseDTO((Long) row[0], row[1].toString()))
                 .toList();
         return new GetAllBoardsUpdateTimeResponseDTO("success", data);
     }
@@ -287,7 +302,7 @@ public class BoardService {
                 .build());
 
         apiService.postLineNotify(board, userId).subscribe();
-        return new CRU_BoardResponseDTO("success",convertBoardToDTO(board, userId));
+        return new CRU_BoardResponseDTO("success", convertBoardToDTO(board, userId, null, null));
     }
 
     @Transactional
@@ -301,7 +316,7 @@ public class BoardService {
         board.setDescription(dto.description() != null ? dto.description() : board.getDescription());
         board.setResolved(dto.resolved() != null ? dto.resolved() : board.getResolved());
         Board updatedBoard = boardRepository.save(board);
-        return new CRU_BoardResponseDTO("success", convertBoardToDTO(updatedBoard, userId));
+        return new CRU_BoardResponseDTO("success", convertBoardToDTO(updatedBoard, userId, fetchFirst(boardId), fetchLatest(boardId)));
     }
 
     public void deleteBoard(Long boardId, Long userId) {
