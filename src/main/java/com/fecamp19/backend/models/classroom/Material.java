@@ -31,19 +31,19 @@ public class Material extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Column(nullable = false)
+    @Column(name = "file_name", nullable = false)
     private String fileName;
 
-    @Column(nullable = false)
+    @Column(name = "file_type",nullable = false)
     private String fileType;
 
-    @Column(nullable = false)
+    @Column(name = "file_size",nullable = false)
     private int fileSize; // bytes
 
-    @Column(nullable = false)
+    @Column(name = "file_url",nullable = false)
     private String fileUrl;
 
-    @Column(nullable = false)
+    @Column(name = "file_key", nullable = false)
     private String fileKey;
 
     @ManyToOne

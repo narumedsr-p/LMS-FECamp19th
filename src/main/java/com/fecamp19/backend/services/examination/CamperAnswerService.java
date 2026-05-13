@@ -46,6 +46,7 @@ public class CamperAnswerService {
         }
 
         Map<TESTTYPE, Map<SUBJECT, List<CamperAnswerResponseDTO>>> grouped = answers.stream()
+                .filter(a -> a.getTestType() != null && a.getSubject() != null)
                 .collect(Collectors.groupingBy(
                         CamperAnswer::getTestType,
                         Collectors.groupingBy(

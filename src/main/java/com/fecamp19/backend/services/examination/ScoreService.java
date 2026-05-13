@@ -45,6 +45,7 @@ public class ScoreService {
     }
 
     Map<TESTTYPE, List<ScoreResponseDTO>> grouped = scores.stream()
+            .filter(s -> s.getTestType() != null)
             .collect(Collectors.groupingBy(
                     Score::getTestType,
                     Collectors.mapping(ScoreResponseDTO::from, Collectors.toList())
