@@ -40,7 +40,7 @@ public class ApiService {
     private UserRepository userRepository;
 
     public ApiService(WebClient.Builder webClientBuilder) {
-        this.webClient = webClientBuilder.baseUrl("https://bb40-2001-44c8-411a-80bf-f97d-e652-4992-e78f.ngrok-free.app").build();
+        this.webClient = webClientBuilder.baseUrl("https://fecamp-lineoa.onrender.com").build();
     }
 
     public Mono<LineNotifyResponseDTO> postLineNotify(Board board, Long userId) {
