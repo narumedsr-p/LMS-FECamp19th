@@ -22,7 +22,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
            "WHERE u.username = :username")
     Optional<User> findByUsernameWithRoles(@Param("username") String username);
 
-    @Query("SELECT u.staff.lineUserId FROM User u JOIN u.roles ur JOIN ur.role r " +
+    @Query("SELECT DISTINCT u.staff.lineUserId FROM User u JOIN u.roles ur JOIN ur.role r " +
            "WHERE r.roleName = :role AND u.id <> :excludeUserId AND u.staff IS NOT NULL AND u.staff.lineUserId IS NOT NULL")
     List<String> findStaffLineIdsByRole(@Param("role") ROLE role, @Param("excludeUserId") Long excludeUserId);
 
