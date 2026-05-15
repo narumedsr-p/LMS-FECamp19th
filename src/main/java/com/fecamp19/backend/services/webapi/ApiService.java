@@ -94,7 +94,7 @@ public class ApiService {
             }
         }
 
-        if (!boardOwner.getId().equals(userId) && ownerLineId != null) {
+        if (ownerLineId != null) {
             if (boardOwner.getCamper() != null) {
                 camperSet.add(ownerLineId);
             } else {
