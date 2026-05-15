@@ -69,6 +69,13 @@ public class ApiService {
 
         for(int i = 0; i < conversations.size(); ++i) {
             Conversation c = conversations.get(i);
+
+            if(latestConv == null) {
+                latestConv = c;
+            } else if(c.getCreatedAt().compareTo(latestConv.getCreatedAt()) > 0) {
+                latestConv = c;
+            }
+
             if(c.getUser().getId().equals(userId)) {
                 continue;
             }
@@ -83,11 +90,13 @@ public class ApiService {
                 }
                 staffSet.add(c.getUser().getStaff().getLineUserId());
             }
-            
-            if(latestConv == null) {
-                latestConv = c;
-            } else if(c.getCreatedAt().compareTo(latestConv.getCreatedAt()) > 0) {
-                latestConv = c;
+        }
+
+        if (!boardOwner.getId().equals(userId) && ownerLineId != null) {
+            if (boardOwner.getCamper() != null) {
+                camperSet.add(ownerLineId);
+            } else {
+                staffSet.add(ownerLineId);
             }
         }
 
