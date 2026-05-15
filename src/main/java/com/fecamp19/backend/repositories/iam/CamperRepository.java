@@ -16,6 +16,7 @@ import java.util.Optional;
 @Repository
 public interface CamperRepository extends JpaRepository<Camper, Long> {
     boolean existsByIdLine(String idLine);
+    boolean existsByLineUserId(String lineUserId);
     Optional<Camper> findByNameAndSurname(String name, String surname);
 
     @Query(

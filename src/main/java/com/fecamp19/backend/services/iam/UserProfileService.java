@@ -155,8 +155,8 @@ public class UserProfileService {
     }
 
     public LinkLineResponseDTO linkLine(LinkLineRequestDTO dto) {
-        boolean existsInCamper = camperRepository.existsByIdLine(dto.lineUserId());
-        boolean existsInStaff = staffRepository.existsByIdLine(dto.lineUserId());
+        boolean existsInCamper = camperRepository.existsByLineUserId(dto.lineUserId());
+        boolean existsInStaff = staffRepository.existsByLineUserId(dto.lineUserId());
 
         if (existsInCamper || existsInStaff) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This LINE account is already linked to another user");
@@ -175,11 +175,11 @@ public class UserProfileService {
 
         if (user.getProfileType().equals(PROFILETYPE.CAMPER)) {
             Camper camper = user.getCamper();
-            camper.setIdLine(dto.lineUserId());
+            camper.setLineUserId(dto.lineUserId());
             camperRepository.save(camper);
         } else if (user.getProfileType().equals(PROFILETYPE.STAFF)) {
             Staff staff = user.getStaff();
-            staff.setIdLine(dto.lineUserId());
+            staff.setLineUserId(dto.lineUserId());
             staffRepository.save(staff);
         }
         return  new LinkLineResponseDTO("Line profile created");

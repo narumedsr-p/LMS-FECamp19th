@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface StaffRepository extends JpaRepository<Staff, Long> {
     boolean existsByIdLine(String idLine);
+    boolean existsByLineUserId(String lineUserId);
 
     @Query("""
             SELECT s
