@@ -65,15 +65,17 @@ public class ApiService {
         List<String> camperLineIds = new ArrayList<>();
         List<String> staffLineIds = new ArrayList<>();
         Conversation latestConv = null;
+        Conversation repliedConv = null;
         boolean hasVCK = false;
 
         for(int i = 0; i < conversations.size(); ++i) {
             Conversation c = conversations.get(i);
 
-            if(latestConv == null) {
+            if(latestConv == null || c.getCreatedAt().compareTo(latestConv.getCreatedAt()) > 0) {
+                repliedConv = latestConv;
                 latestConv = c;
-            } else if(c.getCreatedAt().compareTo(latestConv.getCreatedAt()) > 0) {
-                latestConv = c;
+            } else if(repliedConv == null || c.getCreatedAt().compareTo(repliedConv.getCreatedAt()) > 0) {
+                repliedConv = c;
             }
 
             if(c.getUser().getId().equals(userId)) {
@@ -97,6 +99,25 @@ public class ApiService {
                 camperSet.add(ownerLineId);
             } else {
                 staffSet.add(ownerLineId);
+            }
+        }
+
+        if (repliedConv != null && !repliedConv.getUser().getId().equals(userId)) {
+            User repliedUser = repliedConv.getUser();
+            String repliedLineId = repliedUser.getCamper() == null ?
+                repliedUser.getStaff().getLineUserId() :
+                repliedUser.getCamper().getLineUserId();
+            if (repliedLineId != null) {
+                if (repliedUser.getCamper() != null) {
+                    camperSet.add(repliedLineId);
+                } else {
+                    for(UserRole ur : repliedUser.getRoles()) {
+                        if(ur.getRole().getRoleName() == ROLE.VCK) {
+                            hasVCK = true;
+                        }
+                    }
+                    staffSet.add(repliedLineId);
+                }
             }
         }
 
@@ -133,9 +154,11 @@ public class ApiService {
                         replyUser.getStaff() == null ? "camper" : "staff"
                     ),
                     latestConv.getMessage(),
-                    new LineNotifyRequestDTO.RepliedConversationOwner(
-                        null,
-                        null
+                    repliedConv == null ? null : new LineNotifyRequestDTO.RepliedConversationOwner(
+                        repliedConv.getUser().getCamper() == null ?
+                            repliedConv.getUser().getStaff().getLineUserId() :
+                            repliedConv.getUser().getCamper().getLineUserId(),
+                        repliedConv.getUser().getCamper() == null ? "staff" : "camper"
                     )
                 )
             )
