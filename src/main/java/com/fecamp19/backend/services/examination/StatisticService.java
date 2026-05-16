@@ -4,8 +4,9 @@ import com.fecamp19.backend.dtos.examination.response.CamperStatisticsResponseDT
 import com.fecamp19.backend.dtos.examination.response.StatisticsResponseDTO;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.enums.TESTTYPE;
+import com.fecamp19.backend.models.examination.ExamStatistics;
+import com.fecamp19.backend.repositories.examination.ExamStatisticsRepository;
 import com.fecamp19.backend.repositories.examination.ScoreRepository;
-import com.fecamp19.backend.repositories.examination.projections.ScoreStatisticsProjection;
 import com.fecamp19.backend.repositories.iam.CamperRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,7 @@ public class StatisticService {
 
     private final CamperRepository camperRepository;
     private final ScoreRepository scoreRepository;
+    private final ExamStatisticsRepository examStatisticsRepository;
 
     public CamperStatisticsResponseDTO getStatisticsByCamperId(Long camperId, TESTTYPE testType, SUBJECT subject) {
         if (!camperRepository.existsById(camperId)) {
@@ -27,60 +29,52 @@ public class StatisticService {
                     "Camper with ID " + camperId + " not found");
         }
 
-        ScoreStatisticsProjection aggregate = fetchAggregateStats(testType, subject);
-        Double percentile = fetchCamperPercentile(camperId, testType, subject);
+        ExamStatistics snapshot = examStatisticsRepository
+                .findByTestTypeAndSubject(testType, subject)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Statistics for " + testType + "/" + subject + " not found"));
+
+        Double percentile = scoreRepository
+                .findFirstByCamper_IdAndTestTypeAndSubjectOrderByGradedAtDesc(camperId, testType, subject)
+                .map(s -> s.getPercentile() != null ? s.getPercentile() : 0.0)
+                .orElse(0.0);
 
         return new CamperStatisticsResponseDTO(
                 testType,
                 subject,
                 new CamperStatisticsResponseDTO.Statistics(
-                        aggregate.getMean(),
-                        aggregate.getMedian(),
-                        aggregate.getMax(),
-                        aggregate.getMin(),
-                        aggregate.getSd(),
+                        snapshot.getMean(),
+                        snapshot.getMedian(),
+                        snapshot.getMax(),
+                        snapshot.getMin(),
+                        snapshot.getSd(),
                         percentile,
-                        toScoreRange(aggregate.getMin(), aggregate.getMax())
+                        toScoreRange(snapshot.getMin(), snapshot.getMax())
                 )
         );
     }
 
     public StatisticsResponseDTO getStatistics(TESTTYPE testType, SUBJECT subject) {
-        ScoreStatisticsProjection aggregate = fetchAggregateStats(testType, subject);
+        ExamStatistics snapshot = examStatisticsRepository
+                .findByTestTypeAndSubject(testType, subject)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Statistics for " + testType + "/" + subject + " not found"));
 
         return new StatisticsResponseDTO(
                 testType,
                 subject,
                 new StatisticsResponseDTO.Statistics(
-                        aggregate.getMean(),
-                        aggregate.getMedian(),
-                        aggregate.getMax(),
-                        aggregate.getMin(),
-                        aggregate.getSd(),
-                        toScoreRange(aggregate.getMin(), aggregate.getMax())
+                        snapshot.getMean(),
+                        snapshot.getMedian(),
+                        snapshot.getMax(),
+                        snapshot.getMin(),
+                        snapshot.getSd(),
+                        toScoreRange(snapshot.getMin(), snapshot.getMax())
                 )
         );
-    }
-
-    private ScoreStatisticsProjection fetchAggregateStats(TESTTYPE testType, SUBJECT subject) {
-        return scoreRepository.getAggregateStatistics(
-                testType == null ? null : testType.name(),
-                subject == null ? null : subject.name()
-        );
-    }
-
-    private Double fetchCamperPercentile(Long camperId, TESTTYPE testType, SUBJECT subject) {
-        Double percentile = scoreRepository.getCamperPercentile(
-                camperId,
-                testType == null ? null : testType.name(),
-                subject == null ? null : subject.name()
-        );
-
-        return percentile == null ? 0 : percentile;
     }
 
     private String toScoreRange(Double min, Double max) {
         return String.format("%.2f-%.2f", min, max);
     }
 }
-

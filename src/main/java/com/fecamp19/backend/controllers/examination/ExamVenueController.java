@@ -12,6 +12,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
@@ -20,7 +22,7 @@ public class ExamVenueController {
     private final ExamVenueService examVenueService;
 
     @GetMapping("/exams/me/venue")
-    public ResponseEntity<ApiResponse<ExamVenueResponseDTO>> getCamperExamVenue(
+    public ResponseEntity<ApiResponse<List<ExamVenueResponseDTO>>> getCamperExamVenue(
             @AuthenticationPrincipal UserPrincipal principal
     ) {
         return ResponseEntity.ok(new ApiResponse<>("success",
