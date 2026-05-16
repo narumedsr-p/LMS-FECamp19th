@@ -1,6 +1,7 @@
 package com.fecamp19.backend.controllers;
 
 import com.fecamp19.backend.exceptions.FileUploadException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -91,6 +92,17 @@ public class GlobalExceptionHandler {
         body.put("message", ex.getMessage());
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
+                .body(body);
+    }
+
+    // DB connection pool exhausted (Hikari timeout) or other data access failure
+    @ExceptionHandler(DataAccessException.class)
+    public ResponseEntity<Map<String, Object>> handleDataAccessException(DataAccessException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("status", "error");
+        body.put("message", "Service temporarily unavailable, please retry");
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(body);
     }
 
