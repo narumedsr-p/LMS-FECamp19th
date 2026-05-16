@@ -1,9 +1,7 @@
 package com.fecamp19.backend.dtos.examination.response;
 
-import com.fecamp19.backend.enums.QType;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.enums.TESTTYPE;
-import com.fecamp19.backend.models.examination.CamperAnswer;
 
 public record CamperStatisticsResponseDTO(
     TESTTYPE testType,
