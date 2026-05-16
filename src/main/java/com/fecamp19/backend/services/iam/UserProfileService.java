@@ -138,6 +138,7 @@ public class UserProfileService {
             camper.setParentTel(dto.parentTel());
             camper.setParentRelation(dto.parentRelation());
             camper.setSchool(dto.school());
+            camper.setCertificate(dto.certificate());
             Camper updateCamper = camperRepository.save(camper);
             return camperToDTO(userId, updateCamper,updateCamper.getBaan());
 
