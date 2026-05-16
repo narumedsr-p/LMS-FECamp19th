@@ -4,7 +4,7 @@ import io.awspring.cloud.autoconfigure.core.AwsClientCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
-import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3ClientBuilder;
 
 import java.time.Duration;
 
@@ -12,12 +12,15 @@ import java.time.Duration;
 public class AwsConfig {
 
     @Bean
-    public AwsClientCustomizer<S3Client.Builder> s3ClientCustomizer() {
-        return builder -> builder.overrideConfiguration(
-            ClientOverrideConfiguration.builder()
-                .apiCallTimeout(Duration.ofSeconds(4))
-                .apiCallAttemptTimeout(Duration.ofSeconds(4))
-                .build()
-        );
+    public AwsClientCustomizer<S3ClientBuilder> s3ClientCustomizer() {
+        return new AwsClientCustomizer<>() {
+            @Override
+            public ClientOverrideConfiguration overrideConfiguration() {
+                return ClientOverrideConfiguration.builder()
+                        .apiCallTimeout(Duration.ofSeconds(4))
+                        .apiCallAttemptTimeout(Duration.ofSeconds(4))
+                        .build();
+            }
+        };
     }
 }
