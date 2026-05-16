@@ -3,6 +3,8 @@ package com.fecamp19.backend.controllers;
 import com.fecamp19.backend.exceptions.FileUploadException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
+import software.amazon.awssdk.core.exception.ApiCallTimeoutException;
+import software.amazon.awssdk.core.exception.ApiCallAttemptTimeoutException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
@@ -103,6 +105,17 @@ public class GlobalExceptionHandler {
         body.put("message", "Service temporarily unavailable, please retry");
         return ResponseEntity
                 .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(body);
+    }
+
+    // S3 API call exceeded the configured timeout
+    @ExceptionHandler({ApiCallTimeoutException.class, ApiCallAttemptTimeoutException.class})
+    public ResponseEntity<Map<String, Object>> handleAwsTimeout(RuntimeException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("status", "error");
+        body.put("message", "Storage operation timed out, please retry");
+        return ResponseEntity
+                .status(HttpStatus.GATEWAY_TIMEOUT)
                 .body(body);
     }
 
