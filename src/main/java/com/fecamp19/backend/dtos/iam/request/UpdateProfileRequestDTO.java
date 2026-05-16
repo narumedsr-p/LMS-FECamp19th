@@ -18,7 +18,7 @@ public record UpdateProfileRequestDTO(
         String parentTel,
         String parentRelation,
         String school,
-//        String certificate,
+        String certificate,
 
         // Staff Only
         String contactTel
