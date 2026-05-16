@@ -52,4 +52,7 @@ public class Score extends BaseEntity {
 
     @Column(name = "full_score")
     private float fullScore;
+
+    @Column(nullable = true)
+    private Double percentile;
 }

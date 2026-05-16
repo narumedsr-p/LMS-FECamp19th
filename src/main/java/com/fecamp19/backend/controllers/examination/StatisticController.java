@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
-public class StatisticController {
+public class  StatisticController {
 
     private final StatisticService statisticService;
 
@@ -38,4 +38,5 @@ public class StatisticController {
         return ResponseEntity.ok(new ApiResponse<>("success",
                 statisticService.getStatistics(testType, subject)));
     }
+
 }

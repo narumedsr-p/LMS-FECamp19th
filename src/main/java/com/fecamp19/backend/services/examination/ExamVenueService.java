@@ -2,6 +2,7 @@ package com.fecamp19.backend.services.examination;
 
 import com.fecamp19.backend.dtos.examination.response.ExamVenueResponseDTO;
 import com.fecamp19.backend.dtos.examination.response.ExamVenueUploadResponseDTO;
+import com.fecamp19.backend.enums.TESTTYPE;
 import com.fecamp19.backend.models.examination.ExamVenue;
 import com.fecamp19.backend.models.iam.Camper;
 import com.fecamp19.backend.repositories.examination.ExamVenueRepository;
@@ -34,22 +35,25 @@ public class ExamVenueService {
     @Autowired
     private CamperRepository camperRepository;
 
-    public ExamVenueResponseDTO getExamVenueByCamperId(Long camperId) {
+    public List<ExamVenueResponseDTO> getExamVenueByCamperId(Long camperId) {
         if (!camperRepository.existsById(camperId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "Camper with ID " + camperId + " not found");
         }
-        ExamVenue examVenue = examVenueRepository.findByCamperId(camperId);
-        if (examVenue == null) {
+        List<ExamVenue> examVenues = examVenueRepository.findByCamper_Id(camperId);
+        if (examVenues.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "Camper " + camperId + ": Examination venue not found");
         }
-        return new ExamVenueResponseDTO(
-                examVenue.getExamId(),
-                examVenue.getBuilding(),
-                examVenue.getRoom(),
-                examVenue.getSeat()
-        );
+        return examVenues.stream()
+                .map(ev -> new ExamVenueResponseDTO(
+                        ev.getExamId(),
+                        ev.getTestType().name(),
+                        ev.getBuilding(),
+                        ev.getRoom(),
+                        ev.getSeat()
+                ))
+                .toList();
     }
 
     @Transactional
@@ -68,6 +72,7 @@ public class ExamVenueService {
             String[] headers = headerLine.split(",", -1);
             int fullNameIndex = indexOfHeader(headers, "ชื่อจริง");
             int examIdIndex = indexOfHeader(headers, "exam_id");
+            int testTypeIndex = indexOfHeader(headers, "test_type");
             int seatIndex = indexOfHeader(headers, "เลขที่นั่งสอบ");
             int examRoomIndex = indexOfHeader(headers, "ห้องสอบ");
 
@@ -79,10 +84,11 @@ public class ExamVenueService {
 
                 String fullName = getColumnValue(columns, fullNameIndex);
                 String examId = getColumnValue(columns, examIdIndex);
+                String testTypeText = getColumnValue(columns, testTypeIndex);
                 String seatText = getColumnValue(columns, seatIndex);
                 String examRoom = getColumnValue(columns, examRoomIndex);
 
-                if (fullName.isBlank() || examId.isBlank() || seatText.isBlank() || examRoom.isBlank()) {
+                if (fullName.isBlank() || examId.isBlank() || testTypeText.isBlank() || seatText.isBlank() || examRoom.isBlank()) {
                     continue;
                 }
 
@@ -99,6 +105,16 @@ public class ExamVenueService {
                                 HttpStatus.NOT_FOUND,
                                 "Camper not found for full name: " + fullName
                         ));
+
+                TESTTYPE testType;
+                try {
+                    testType = TESTTYPE.valueOf(testTypeText.toUpperCase());
+                } catch (IllegalArgumentException exception) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Invalid test_type at line " + lineNumber + ": " + testTypeText + " (expected PRETEST or POSTTEST)"
+                    );
+                }
 
                 int seat;
                 try {
@@ -121,6 +137,7 @@ public class ExamVenueService {
                 examVenues.add(ExamVenue.builder()
                         .camper(camper)
                         .examId(examId)
+                        .testType(testType)
                         .seat(seat)
                         .building(roomMatcher.group(1).trim())
                         .room(roomMatcher.group(2).trim())
