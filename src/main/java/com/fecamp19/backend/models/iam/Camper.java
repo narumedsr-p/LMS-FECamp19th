@@ -107,6 +107,9 @@ public class Camper extends BaseEntity {
 
     @Column(name = "certificate")
     private String certificate;
+
+    @Column(name = "exam_id", unique = true)
+    private String examId;
 }
 
 

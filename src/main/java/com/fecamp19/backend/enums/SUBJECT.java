@@ -4,5 +4,6 @@ public enum SUBJECT {
     TPAT3,
     MATHS,
     PHYSICS,
-    CHEMISTRY
+    CHEMISTRY,
+    TOTAL
 }

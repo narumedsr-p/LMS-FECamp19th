@@ -6,15 +6,14 @@ import com.fecamp19.backend.enums.TESTTYPE;
 public record CamperStatisticsResponseDTO(
     TESTTYPE testType,
     SUBJECT subject,
+    double fullScore,
     Statistics statistics
 ){
     public record Statistics(
-            Double mean,
-            Double median,
-            Double max,
-            Double min,
-            Double sd,
-            Double percentile,
-            String scoreRange // "0-100"
+            double score,
+            Double percentile,   // null for per-subject; only set for TOTAL
+            double mean,
+            double median,
+            double sd
     ) {}
 }

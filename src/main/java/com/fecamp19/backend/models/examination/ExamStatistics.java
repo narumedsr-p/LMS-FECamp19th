@@ -31,12 +31,9 @@ public class ExamStatistics extends BaseEntity {
     @Column(nullable = false)
     private double median;
 
-    @Column(name = "max_pct", nullable = false)
-    private double max;
-
-    @Column(name = "min_pct", nullable = false)
-    private double min;
-
     @Column(nullable = false)
     private double sd;
+
+    @Column(name = "full_score", nullable = false)
+    private double fullScore;
 }

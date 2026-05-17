@@ -5,6 +5,7 @@ import com.fecamp19.backend.dtos.examination.response.StatisticsResponseDTO;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.enums.TESTTYPE;
 import com.fecamp19.backend.models.examination.ExamStatistics;
+import com.fecamp19.backend.models.examination.Score;
 import com.fecamp19.backend.repositories.examination.ExamStatisticsRepository;
 import com.fecamp19.backend.repositories.examination.ScoreRepository;
 import com.fecamp19.backend.repositories.iam.CamperRepository;
@@ -34,22 +35,22 @@ public class StatisticService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Statistics for " + testType + "/" + subject + " not found"));
 
-        Double percentile = scoreRepository
-                .findFirstByCamper_IdAndTestTypeAndSubjectOrderByGradedAtDesc(camperId, testType, subject)
-                .map(s -> s.getPercentile() != null ? s.getPercentile() : 0.0)
-                .orElse(0.0);
+        var scoreEntry = scoreRepository
+                .findFirstByCamper_IdAndTestTypeAndSubjectOrderByGradedAtDesc(camperId, testType, subject);
+
+        double camperScore = scoreEntry.map(s -> (double) s.getScore()).orElse(0.0);
+        Double percentile  = scoreEntry.map(Score::getPercentile).orElse(null);
 
         return new CamperStatisticsResponseDTO(
                 testType,
                 subject,
+                snapshot.getFullScore(),
                 new CamperStatisticsResponseDTO.Statistics(
+                        camperScore,
+                        percentile,
                         snapshot.getMean(),
                         snapshot.getMedian(),
-                        snapshot.getMax(),
-                        snapshot.getMin(),
-                        snapshot.getSd(),
-                        percentile,
-                        toScoreRange(snapshot.getMin(), snapshot.getMax())
+                        snapshot.getSd()
                 )
         );
     }
@@ -63,18 +64,13 @@ public class StatisticService {
         return new StatisticsResponseDTO(
                 testType,
                 subject,
+                snapshot.getFullScore(),
                 new StatisticsResponseDTO.Statistics(
                         snapshot.getMean(),
                         snapshot.getMedian(),
-                        snapshot.getMax(),
-                        snapshot.getMin(),
-                        snapshot.getSd(),
-                        toScoreRange(snapshot.getMin(), snapshot.getMax())
+                        snapshot.getSd()
                 )
         );
     }
 
-    private String toScoreRange(Double min, Double max) {
-        return String.format("%.2f-%.2f", min, max);
-    }
 }
