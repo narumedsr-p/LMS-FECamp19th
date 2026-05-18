@@ -11,6 +11,8 @@ public record CamperProfileDTO (
         String name,
         String surname,
         String nickname,
+        String examId,
+        String contactTel,
         String parentTel,
         String parentRelation,
         String school,
