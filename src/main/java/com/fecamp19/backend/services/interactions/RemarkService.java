@@ -5,6 +5,7 @@ import static java.time.LocalDateTime.now;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -142,22 +143,31 @@ public class RemarkService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid camper id"));
 
         RemarkVisitTime remarkVisitTime = remarkVisitTimeRepository.findByCamperIdAndStaffId(camperId, userId);
-        
+
         LocalDateTime lastVisitTime;
 
         if(remarkVisitTime == null) {
-            remarkVisitTime = RemarkVisitTime.builder()
+            RemarkVisitTime newVisitTime = RemarkVisitTime.builder()
                 .id(new RemarkVisitTimePK(staff.getId(), camper.getId()))
                 .camper(camper)
                 .staff(staff)
                 .visitAt(now())
                 .build();
-            lastVisitTime = remarkVisitTime.getVisitAt();
+            lastVisitTime = newVisitTime.getVisitAt();
+            try {
+                remarkVisitTime = remarkVisitTimeRepository.saveAndFlush(newVisitTime);
+            } catch (DataIntegrityViolationException e) {
+                // concurrent insert: re-fetch and update instead
+                remarkVisitTime = remarkVisitTimeRepository.findByCamperIdAndStaffId(camperId, userId);
+                lastVisitTime = remarkVisitTime.getVisitAt();
+                remarkVisitTime.setVisitAt(now());
+                remarkVisitTime = remarkVisitTimeRepository.save(remarkVisitTime);
+            }
         } else {
             lastVisitTime = remarkVisitTime.getVisitAt();
             remarkVisitTime.setVisitAt(now());
+            remarkVisitTime = remarkVisitTimeRepository.save(remarkVisitTime);
         }
-        remarkVisitTime = remarkVisitTimeRepository.save(remarkVisitTime);
 
         return new UpsertRemarkVisitTimeResponseDTO("status", new RemarkVisitTimeDTO(lastVisitTime.toString(), remarkVisitTime.getVisitAt().toString()));
     }
