@@ -1,8 +1,11 @@
 package com.fecamp19.backend.services.interactions;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
+import com.fecamp19.backend.enums.ROLE;
+import com.fecamp19.backend.models.iam.UserRole;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -63,10 +66,16 @@ public class ConversationService {
         } else {
             displayName = user.getStaff().getName();
         }
+        List<ROLE> roles = new ArrayList<>();
+        user.getRoles().forEach(ur -> roles.add(ur.getRole().getRoleName()));
         return new ConversationResponseDTO(
                 conversation.getId(),
                 conversation.getMessage(),
-                new ConversationResponseDTO.AuthorDTO(displayName,user.getProfileType().toString()),
+                new ConversationResponseDTO.AuthorDTO(
+                        displayName,
+                        roles,
+                        user.getProfileType()
+                ),
                 user.getId().equals(userId), // required by frontend
                 conversation.getCreatedAt().toString(),
                 conversation.getUpdatedAt().toString(),
@@ -77,7 +86,7 @@ public class ConversationService {
     private Page<Conversation> getAllConversations(Integer page, Integer size, Long board_id, String order) {
         Pageable pageable;
         Sort.Direction direction;
-        if(order == null || order.toLowerCase().equals("asc")) {
+        if(order == null || order.equalsIgnoreCase("asc")) {
             direction = Sort.Direction.ASC;
         } else {
             direction = Sort.Direction.DESC;

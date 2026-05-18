@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -44,7 +45,7 @@ public class ApiService {
     }
 
     public Mono<LineNotifyResponseDTO> postLineNotify(Board board, Long userId) {
-        List<Conversation> conversations = conversationRepository.findByBoardId(board.getId());
+        List<Conversation> conversations = conversationRepository.findByBoardId(board.getId(), Sort.by("createdAt").descending());
 
         User boardOwner = board.getCreator();
         String ownerLineId = boardOwner.getCamper() == null ?
@@ -62,76 +63,36 @@ public class ApiService {
 
         Set<String> camperSet = new HashSet<>();
         Set<String> staffSet = new HashSet<>();
-        List<String> camperLineIds = new ArrayList<>();
-        List<String> staffLineIds = new ArrayList<>();
         Conversation latestConv = null;
         Conversation repliedConv = null;
-        boolean hasVCK = false;
 
-        for(int i = 0; i < conversations.size(); ++i) {
-            Conversation c = conversations.get(i);
-
-            if(latestConv == null || c.getCreatedAt().compareTo(latestConv.getCreatedAt()) > 0) {
-                repliedConv = latestConv;
-                latestConv = c;
-            } else if(repliedConv == null || c.getCreatedAt().compareTo(repliedConv.getCreatedAt()) > 0) {
-                repliedConv = c;
-            }
-
-            if(c.getUser().getId().equals(userId)) {
-                continue;
-            }
-
-            if(c.getUser().getStaff() == null) {
-                camperSet.add(c.getUser().getCamper().getLineUserId());
-            } else {
-                for(UserRole ur : c.getUser().getRoles()) {
-                    if(ur.getRole().getRoleName() == ROLE.VCK) {
-                        hasVCK = true;
+        if (conversations.isEmpty()) {
+            staffSet.addAll(userRepository.findStaffLineIdsByRole(ROLE.VCK, userId));
+        } else {
+            for (Conversation c : conversations) {
+                if (latestConv == null) {
+                    latestConv = c;
+                } else if (!c.getUser().getId().equals(latestConv.getUser().getId())){
+                    repliedConv = c;
+                    if (c.getUser().getCamper() != null) {
+                        camperSet.add(c.getUser().getCamper().getLineUserId());
+                    } else {
+                        staffSet.add(c.getUser().getStaff().getLineUserId());
                     }
+                    break;
                 }
-                staffSet.add(c.getUser().getStaff().getLineUserId());
             }
-        }
-
-        if (ownerLineId != null) {
-            if (boardOwner.getCamper() != null) {
-                camperSet.add(ownerLineId);
-            } else {
-                staffSet.add(ownerLineId);
-            }
-        }
-
-        if (repliedConv != null && !repliedConv.getUser().getId().equals(userId)) {
-            User repliedUser = repliedConv.getUser();
-            String repliedLineId = repliedUser.getCamper() == null ?
-                repliedUser.getStaff().getLineUserId() :
-                repliedUser.getCamper().getLineUserId();
-            if (repliedLineId != null) {
-                if (repliedUser.getCamper() != null) {
-                    camperSet.add(repliedLineId);
+            if (!board.getCreator().getId().equals(userId)) {
+                if (board.getCreator().getCamper() != null) {
+                    camperSet.add(board.getCreator().getCamper().getLineUserId());
                 } else {
-                    for(UserRole ur : repliedUser.getRoles()) {
-                        if(ur.getRole().getRoleName() == ROLE.VCK) {
-                            hasVCK = true;
-                        }
-                    }
-                    staffSet.add(repliedLineId);
+                    staffSet.add(board.getCreator().getStaff().getLineUserId());
                 }
             }
         }
 
-        for(String lineId : camperSet) {
-            camperLineIds.add(lineId);
-        }
-
-        for(String lineId : staffSet) {
-            staffLineIds.add(lineId);
-        }
-
-        if(!hasVCK) {
-            staffLineIds = userRepository.findStaffLineIdsByRole(ROLE.VCK, userId);
-        }
+        List<String> camperLineIds = new ArrayList<>(camperSet);
+        List<String> staffLineIds = new ArrayList<>(staffSet);
 
         LineNotifyRequestDTO request = new LineNotifyRequestDTO(
             "QA",

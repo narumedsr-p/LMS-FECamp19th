@@ -1,5 +1,8 @@
 package com.fecamp19.backend.dtos.interactions.utils;
 
+import com.fecamp19.backend.enums.PROFILETYPE;
+import com.fecamp19.backend.enums.ROLE;
+
 import java.util.List;
 
 public record ConversationResponseDTO(
@@ -13,6 +16,7 @@ public record ConversationResponseDTO(
 ) {
     public record AuthorDTO(
            String displayName,
-           String role
+           List<ROLE> roles,
+           PROFILETYPE profileType
     ) {}
 }
