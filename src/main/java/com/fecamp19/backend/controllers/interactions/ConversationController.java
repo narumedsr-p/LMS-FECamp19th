@@ -50,6 +50,7 @@ public class ConversationController {
             @RequestPart(value = "jsonData", required = false) CreateConversationRequestDTO body,
             @RequestPart(value = "multipartFiles", required = false) List<MultipartFile> files
     ) {
+        System.out.println("TESTSERDFSDF");
         Long user_id = principal.id();
         CU_ConversationResponseDTO result = conversationService.createConversation(boardId,user_id, body, files);
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
