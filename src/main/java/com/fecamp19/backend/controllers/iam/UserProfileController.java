@@ -64,16 +64,16 @@ public class UserProfileController {
     ) {
         boolean isAdmin = principal.getAuthorities().stream()
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
-        boolean isNurse = principal.getAuthorities().stream()
-                .anyMatch(a -> "ROLE_NURSE".equals(a.getAuthority()));
+        boolean isInfoStaff = principal.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_INFO_STAFF".equals(a.getAuthority()));
         boolean isBaanStaff = principal.getAuthorities().stream()
                 .anyMatch(a -> "ROLE_BAAN_STAFF".equals(a.getAuthority()));
 
-        if (!(isAdmin || isNurse || isBaanStaff)) {
+        if (!(isAdmin || isInfoStaff || isBaanStaff)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No permission.");
         }
 
-        if (isBaanStaff && !isAdmin && !isNurse) {
+        if (isBaanStaff && !isAdmin && !isInfoStaff) {
             Staff staff = userProfileService.findStaffById(principal.id())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Staff profile not found."));
 
