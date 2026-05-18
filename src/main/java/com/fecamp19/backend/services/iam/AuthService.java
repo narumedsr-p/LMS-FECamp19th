@@ -4,6 +4,7 @@ import com.fecamp19.backend.dtos.iam.UserPrincipal;
 import com.fecamp19.backend.dtos.iam.request.LoginRequestDTO;
 import com.fecamp19.backend.dtos.iam.response.*;
 import com.fecamp19.backend.enums.PROFILETYPE;
+import com.fecamp19.backend.models.classroom.Baan;
 import com.fecamp19.backend.models.iam.User;
 import com.fecamp19.backend.repositories.iam.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -57,13 +58,13 @@ public class AuthService {
                     .map(GrantedAuthority::getAuthority)
                     .toList();
 
-            Long baanId;
+            Baan baan;
             User user = userRepository.findByUsername(auth.getName())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
             if (user.getProfileType().equals(PROFILETYPE.CAMPER)) {
-                baanId = user.getCamper().getBaan().getId();
+                baan = user.getCamper().getBaan();
             } else if (user.getProfileType().equals(PROFILETYPE.STAFF)) {
-                baanId = user.getStaff().getBaan().getId();
+                baan = user.getStaff().getBaan();
             } else  {
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid user profile");
             }
@@ -72,10 +73,9 @@ public class AuthService {
                     auth.getName(),
                     roles,
                     user.getProfileType(),
-                    baanId,
+                    baan == null ? null : baan.getId(),
                     user.getId()
             );
-
 
             return new LoginResponseDTO(
                     "success",
@@ -102,26 +102,24 @@ public class AuthService {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
-        Long baanId;
+        Baan baan;
         User user = userRepository.findByUsername(principal.getUsername())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         if (user.getProfileType().equals(PROFILETYPE.CAMPER)) {
-            baanId = user.getCamper().getBaan().getId();
+            baan = user.getCamper().getBaan();
         } else if (user.getProfileType().equals(PROFILETYPE.STAFF)) {
-            baanId = user.getStaff().getBaan().getId();
+            baan = user.getStaff().getBaan();
         } else  {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid user profile");
         }
 
-        UserDataLoginDTO userData = new UserDataLoginDTO(
+        return new UserDataLoginDTO(
                 principal.getUsername(),
                 roles,
                 user.getProfileType(),
-                baanId,
+                baan == null ? null : baan.getId(),
                 user.getId()
         );
-
-        return userData;
     }
 
     public LogoutResponseDTO logout(HttpServletRequest request,HttpServletResponse response,Authentication auth) {

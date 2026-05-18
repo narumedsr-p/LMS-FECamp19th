@@ -59,10 +59,13 @@ public class UserProfileService {
     }
 
     private CamperProfileDTO camperToDTO(Long userId, Camper camper, Baan baan, Long totalRemarks, Long unreadRemarks) {
-        BaanDTO baanDTO = BaanDTO.builder()
-                .baan_id(baan.getId())
-                .baan_name(baan.getTitle())
-                .build();
+        BaanDTO baanDTO = null;
+        if (baan != null) {
+            baanDTO = BaanDTO.builder()
+                    .baan_id(baan.getId())
+                    .baan_name(baan.getTitle())
+                    .build();
+        }
         return CamperProfileDTO.builder()
                 .profileType(PROFILETYPE.CAMPER.toString())
                 .userId(userId)
