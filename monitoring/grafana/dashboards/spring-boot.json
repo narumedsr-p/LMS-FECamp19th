@@ -8,13 +8,13 @@
   "panels": [
     {
       "id": 1,
-      "title": "Total Requests (All Time)",
+      "title": "Total Requests (Last 30 Days)",
       "type": "stat",
       "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "sum(http_server_requests_seconds_count{job=\"fecamp-backend\"})",
+          "expr": "sum(increase(http_server_requests_seconds_count{job=\"fecamp-backend\"}[30d]))",
           "legendFormat": "Total"
         }
       ],
@@ -108,23 +108,10 @@
         {
           "expr": "sum(rate(http_server_requests_seconds_count{job=\"fecamp-backend\"}[1m]))",
           "legendFormat": "Total"
-        },
-        {
-          "expr": "sum(rate(http_server_requests_seconds_count{job=\"fecamp-backend\"}[1m])) by (uri)",
-          "legendFormat": "{{uri}}"
         }
       ],
       "fieldConfig": {
-        "defaults": { "unit": "reqps", "custom": { "lineWidth": 2 } },
-        "overrides": [
-          {
-            "matcher": { "id": "byName", "options": "Total" },
-            "properties": [
-              { "id": "custom.lineWidth", "value": 3 },
-              { "id": "color", "value": { "mode": "fixed", "fixedColor": "white" } }
-            ]
-          }
-        ]
+        "defaults": { "unit": "reqps", "custom": { "lineWidth": 2 } }
       }
     },
     {
@@ -151,6 +138,7 @@
       "type": "timeseries",
       "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "timeFrom": "7d",
       "targets": [
         {
           "expr": "tomcat_sessions_active_current_sessions{job=\"fecamp-backend\"}",
@@ -161,50 +149,50 @@
           "legendFormat": "Max Concurrent (all time)"
         }
       ],
-      "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2 } } }
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2 } } },
+      "options": { "tooltip": { "mode": "single" } }
     },
     {
       "id": 8,
-      "title": "P95 Response Time by Endpoint",
+      "title": "Response Time (Avg / Max / P50 / P95)",
       "type": "timeseries",
       "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{job=\"fecamp-backend\"}[5m])) by (le, uri))",
-          "legendFormat": "p95 {{uri}}"
+          "expr": "sum(rate(http_server_requests_seconds_sum{job=\"fecamp-backend\"}[1m])) / sum(rate(http_server_requests_seconds_count{job=\"fecamp-backend\"}[1m]))",
+          "legendFormat": "Avg"
+        },
+        {
+          "expr": "max(http_server_requests_seconds_max{job=\"fecamp-backend\"})",
+          "legendFormat": "Max"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{job=\"fecamp-backend\"}[1m])) by (le))",
+          "legendFormat": "P50 (Median)"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{job=\"fecamp-backend\"}[1m])) by (le))",
+          "legendFormat": "P95"
         }
       ],
       "fieldConfig": { "defaults": { "unit": "s", "custom": { "lineWidth": 2 } } }
     },
     {
       "id": 9,
-      "title": "Requests Per Day (Last 7 Days)",
+      "title": "Requests Per Hour (cumulative)",
       "type": "barchart",
-      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
+      "gridPos": { "x": 0, "y": 20, "w": 24, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "sum(increase(http_server_requests_seconds_count{job=\"fecamp-backend\"}[1d]))",
-          "legendFormat": "Requests"
+          "expr": "sum(increase(http_server_requests_seconds_count{job=\"fecamp-backend\"}[1h]))",
+          "legendFormat": "Requests",
+          "interval": "1h"
         }
       ],
       "fieldConfig": { "defaults": { "unit": "short" } },
-      "options": { "xTickLabelRotation": 0 }
-    },
-    {
-      "id": 10,
-      "title": "Top Endpoints by Request Count",
-      "type": "barchart",
-      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [
-        {
-          "expr": "topk(10, sum(http_server_requests_seconds_count{job=\"fecamp-backend\"}) by (uri))",
-          "legendFormat": "{{uri}}"
-        }
-      ],
-      "fieldConfig": { "defaults": { "unit": "short" } }
+      "options": { "xTickLabelRotation": -45, "barWidth": 0.9, "fillOpacity": 80 }
     },
     {
       "id": 11,
