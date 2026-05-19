@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import static java.time.LocalDateTime.now;
 import java.util.List;
 
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -132,43 +133,23 @@ public class RemarkService {
         return;
     }
 
+    @Transactional
     public UpsertRemarkVisitTimeResponseDTO upsertRemark(Long userId, Long camperId) {
-        User user = userRepository.findById(userId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
-        
-        Staff staff = staffRepository.findById(userId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User does not have permission to upsert remark."));
-        
-        Camper camper = camperRepository.findById(camperId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid camper id"));
+        staffRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User does not have permission to upsert remark."));
 
-        RemarkVisitTime remarkVisitTime = remarkVisitTimeRepository.findByCamperIdAndStaffId(camperId, userId);
+        camperRepository.findById(camperId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid camper id"));
 
-        LocalDateTime lastVisitTime;
+        LocalDateTime currentVisitAt = now();
+        RemarkVisitTime existing = remarkVisitTimeRepository.findByCamperIdAndStaffId(camperId, userId);
+        LocalDateTime lastVisitAt = existing != null ? existing.getVisitAt() : currentVisitAt;
 
-        if(remarkVisitTime == null) {
-            RemarkVisitTime newVisitTime = RemarkVisitTime.builder()
-                .id(new RemarkVisitTimePK(staff.getId(), camper.getId()))
-                .camper(camper)
-                .staff(staff)
-                .visitAt(now())
-                .build();
-            lastVisitTime = newVisitTime.getVisitAt();
-            try {
-                remarkVisitTime = remarkVisitTimeRepository.saveAndFlush(newVisitTime);
-            } catch (DataIntegrityViolationException e) {
-                // concurrent insert: re-fetch and update instead
-                remarkVisitTime = remarkVisitTimeRepository.findByCamperIdAndStaffId(camperId, userId);
-                lastVisitTime = remarkVisitTime.getVisitAt();
-                remarkVisitTime.setVisitAt(now());
-                remarkVisitTime = remarkVisitTimeRepository.save(remarkVisitTime);
-            }
-        } else {
-            lastVisitTime = remarkVisitTime.getVisitAt();
-            remarkVisitTime.setVisitAt(now());
-            remarkVisitTime = remarkVisitTimeRepository.save(remarkVisitTime);
-        }
+        remarkVisitTimeRepository.upsertVisitTime(userId, camperId, currentVisitAt);
 
-        return new UpsertRemarkVisitTimeResponseDTO("status", new RemarkVisitTimeDTO(lastVisitTime.toString(), remarkVisitTime.getVisitAt().toString()));
+        return new UpsertRemarkVisitTimeResponseDTO(
+                "status",
+                new RemarkVisitTimeDTO(lastVisitAt.toString(), currentVisitAt.toString())
+        );
     }
 }   
