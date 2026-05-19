@@ -25,7 +25,7 @@ import jakarta.validation.Valid;
 
 
 @RestController
-public class rRemarkController {
+public class RemarkController {
     @Autowired
     private RemarkService remarkService;
 
