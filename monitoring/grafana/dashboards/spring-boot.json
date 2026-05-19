@@ -106,11 +106,26 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"fecamp-backend\"}[1m]))",
+          "legendFormat": "Total"
+        },
+        {
           "expr": "sum(rate(http_server_requests_seconds_count{job=\"fecamp-backend\"}[1m])) by (uri)",
           "legendFormat": "{{uri}}"
         }
       ],
-      "fieldConfig": { "defaults": { "unit": "reqps", "custom": { "lineWidth": 2 } } }
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "custom": { "lineWidth": 2 } },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Total" },
+            "properties": [
+              { "id": "custom.lineWidth", "value": 3 },
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "white" } }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": 6,
