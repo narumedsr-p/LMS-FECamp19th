@@ -29,6 +29,18 @@ jobs:
     needs: build-and-push
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy monitoring config to EC2
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "monitoring/"
+          target: "~/app/"
+
       - name: Deploy to EC2 via SSH
         uses: appleboy/ssh-action@master
         with:
@@ -37,6 +49,6 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             cd ~/app
-            docker compose pull
-            docker compose up -d
+            docker compose -f docker-compose.yaml -f monitoring/docker-compose.monitoring.yml pull
+            docker compose -f docker-compose.yaml -f monitoring/docker-compose.monitoring.yml up -d
             docker image prune -f
