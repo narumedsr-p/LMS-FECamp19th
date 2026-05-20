@@ -1,6 +1,7 @@
 package com.fecamp19.backend.configs;
 
 import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
+import org.springframework.boot.web.servlet.ServletListenerRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -87,6 +88,11 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
+    }
+
+    @Bean
+    public ServletListenerRegistrationBean<SessionMetrics> sessionMetricsListener(SessionMetrics sessionMetrics) {
+        return new ServletListenerRegistrationBean<>(sessionMetrics);
     }
 
     // Don't forget to use passwordEncoder.encode(rawPassword)

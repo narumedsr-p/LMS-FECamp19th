@@ -56,7 +56,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "tomcat_sessions_active_current_sessions{job=\"fecamp-backend\"}",
+          "expr": "app_sessions_active{job=\"fecamp-backend\"}",
           "legendFormat": "Active"
         }
       ],
@@ -155,11 +155,11 @@
       "timeFrom": "7d",
       "targets": [
         {
-          "expr": "tomcat_sessions_active_current_sessions{job=\"fecamp-backend\"}",
+          "expr": "app_sessions_active{job=\"fecamp-backend\"}",
           "legendFormat": "Active Sessions"
         },
         {
-          "expr": "tomcat_sessions_active_max_sessions{job=\"fecamp-backend\"}",
+          "expr": "app_sessions_max{job=\"fecamp-backend\"}",
           "legendFormat": "Max Concurrent (all time)"
         }
       ],
@@ -216,7 +216,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "sum(increase(tomcat_sessions_created_total{job=\"fecamp-backend\"}[24h]))",
+          "expr": "sum(increase(app_sessions_created_total{job=\"fecamp-backend\"}[24h]))",
           "legendFormat": "New Sessions"
         }
       ],
@@ -237,7 +237,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "tomcat_sessions_active_max_sessions{job=\"fecamp-backend\"}",
+          "expr": "app_sessions_max{job=\"fecamp-backend\"}",
           "legendFormat": "Max"
         }
       ],
