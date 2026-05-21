@@ -9,6 +9,7 @@ import com.fecamp19.backend.models.interaction.Board;
 import com.fecamp19.backend.models.interaction.Conversation;
 import com.fecamp19.backend.repositories.classroom.ClassroomRepository;
 import com.fecamp19.backend.repositories.classroom.MaterialRepository;
+import com.fecamp19.backend.services.storage.S3PresignedUrlResponse;
 import com.fecamp19.backend.services.storage.S3StorageService;
 import com.fecamp19.backend.services.storage.S3UploadResponse;
 import org.apache.commons.io.FilenameUtils;
@@ -89,6 +90,39 @@ public class MaterialService {
                         .fileKey(uploadResponse.fileKey())
                         .build()
         );
+    }
+
+    public S3PresignedUrlResponse generatePresignedUrl(String fileName, String contentType) {
+        return storageService.generatePresignedUrl(fileName, contentType);
+    }
+
+    public List<Material> confirmClassroomMaterialUpload(
+            SUBJECT subject,
+            String fileKey,
+            String fileUrl,
+            String fileName,
+            String fileType,
+            int fileSize,
+            String title,
+            String description,
+            List<Long> baanIds) {
+
+        List<Material> materials = baanIds.stream().map(baanId -> {
+            Classroom classroom = classroomRepository.findByBaanIdAndSubject(baanId, subject)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Classroom not found in BaanId: " + baanId));
+            return Material.builder()
+                    .classroom(classroom)
+                    .title(title)
+                    .description(description)
+                    .fileName(fileName)
+                    .fileType(fileType)
+                    .fileSize(fileSize)
+                    .fileUrl(fileUrl)
+                    .fileKey(fileKey)
+                    .build();
+        }).toList();
+
+        return materialRepository.saveAll(materials);
     }
 
     public void deleteMaterial(Long id){

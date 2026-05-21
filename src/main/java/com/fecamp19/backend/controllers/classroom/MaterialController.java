@@ -1,16 +1,21 @@
 package com.fecamp19.backend.controllers.classroom;
 
 import com.fecamp19.backend.dtos.classroom.ClassroomDTOMapper;
+import com.fecamp19.backend.dtos.classroom.request.ConfirmMaterialUploadRequestDTO;
 import com.fecamp19.backend.dtos.classroom.request.CreateMaterialRequestDTO;
+import com.fecamp19.backend.dtos.classroom.request.PresignedUrlRequestDTO;
 import com.fecamp19.backend.dtos.ApiResponse;
 import com.fecamp19.backend.dtos.classroom.response.MaterialResponseDTO;
+import com.fecamp19.backend.dtos.classroom.response.PresignedUrlResponseDTO;
 import com.fecamp19.backend.enums.SUBJECT;
 import com.fecamp19.backend.models.classroom.Material;
 import com.fecamp19.backend.services.classroom.MaterialService;
+import com.fecamp19.backend.services.storage.S3PresignedUrlResponse;
 
 import java.util.List;
 import java.util.Map;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -69,6 +74,42 @@ public class MaterialController {
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>("success", ClassroomDTOMapper.toMaterialResponseList(data)));
     }
     
+    // 2.9a. Get presigned S3 URL for direct browser upload
+    // POST /api/v1/subjects/:SUBJECT/materials/presigned-url
+    @PostMapping("/subjects/{subject}/materials/presigned-url")
+    public ResponseEntity<ApiResponse<PresignedUrlResponseDTO>> getPresignedUrl(
+            @PathVariable SUBJECT subject,
+            @RequestBody @Valid PresignedUrlRequestDTO request
+    ) {
+        S3PresignedUrlResponse response = materialService.generatePresignedUrl(request.fileName(), request.contentType());
+        return ResponseEntity.ok(new ApiResponse<>("success", new PresignedUrlResponseDTO(
+                response.uploadUrl(), response.fileKey(), response.fileUrl()
+        )));
+    }
+
+    // 2.9b. Confirm upload and save material record after direct S3 upload
+    // POST /api/v1/subjects/:SUBJECT/materials/confirm
+    @PostMapping("/subjects/{subject}/materials/confirm")
+    public ResponseEntity<ApiResponse<List<MaterialResponseDTO>>> confirmMaterialUpload(
+            @PathVariable SUBJECT subject,
+            @RequestBody @Valid ConfirmMaterialUploadRequestDTO request
+    ) {
+        List<Material> data = materialService.confirmClassroomMaterialUpload(
+                subject,
+                request.fileKey(),
+                request.fileUrl(),
+                request.fileName(),
+                request.fileType(),
+                request.fileSize(),
+                request.title(),
+                request.description(),
+                request.baanIds()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                new ApiResponse<>("success", ClassroomDTOMapper.toMaterialResponseList(data))
+        );
+    }
+
     // 2.10. Delete material
     // DELETE /api/v1/materials/:materialId
     @PreAuthorize("hasAnyAuthority('DELETE_MATERIAL', 'FULL_ACCESS')")
