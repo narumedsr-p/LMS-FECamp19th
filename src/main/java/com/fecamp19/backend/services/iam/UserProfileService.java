@@ -87,6 +87,7 @@ public class UserProfileService {
                 .foodInfo(camper.getFoodInfo())
                 .shirtSize(camper.getShirtSize())
                 .certificate(camper.getCertificate())
+                .topCertificate(camper.getTopCertificate())
                 .totalRemarks(totalRemarks)
                 .unreadRemarks(unreadRemarks)
                 .build();
