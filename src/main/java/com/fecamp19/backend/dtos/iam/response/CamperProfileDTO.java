@@ -24,6 +24,7 @@ public record CamperProfileDTO (
         String foodInfo,
         String shirtSize,
         String certificate,
+        String topCertificate,
         Long totalRemarks,
         Long unreadRemarks
 ) implements UserProfileResponseDTO { }
