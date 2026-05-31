@@ -3,34 +3,57 @@ README
 
 ### Prerequisites
 
-*   **Java Version:** 25.0.1
-    
-*   **Docker:** Installed and running
-    
+- **Java:** not required locally (runs inside Docker)
+- **Docker:** installed and running — [Get Docker](https://docs.docker.com/get-docker/)
+
+---
 
 ### Setup Instructions
 
-1.  run docker
+**1. Create a `.env` file** in the project root with:
 
-    ```bash
-    Bash docker build --platform linux/amd64 -t fecamp-backend:latest .
-    Bash docker compose up -d 
-    Bash docker exec -it <s3-local container name>  awslocal s3 mb s3://fecamp-bucket 
-    ```
-    
-2.  **Development Configuration:**
-    
-    *   **Credentials:** For local development, user, password, and db\_name are located in application.properties (unlike the production server, which injects these as secrets/hashes).
-        
-    *   **Database Host:** Use db-fecamp (the container name in compose.yaml) instead of localhost or db.
-        
-3.  run spring boot
+```env
+DB_NAME=fecamp19_db
+DB_USERNAME=fecamp19
+DB_PASSWORD=fecamp19
+DB_URL=jdbc:postgresql://db-fecamp:5432/fecamp19_db
+```
 
-     ```bash
-    Bash docker compose up -d
-    ```
-       Note: On the first run, Hibernate will automatically create all tables except for the session tables._
-        
-4.  Testing: Use Postman or any API client to test endpoints at: http://localhost:8000/api/...
+**2. Build and start all services**
+
+```bash
+docker build --platform linux/amd64 -t fecamp-backend:latest .
+docker compose up -d
+```
+
+**3. Create the S3 bucket** (LocalStack)
+
+```bash
+docker compose exec s3-local awslocal s3 mb s3://fecamp-bucket
+```
+
+**4. Seed mock data** (after the first run — Hibernate auto-creates the tables on startup)
+
+```bash
+docker compose exec db-fecamp psql -U fecamp19 -d fecamp19_db < SeedSQL/site_phase.sql
+docker compose exec db-fecamp psql -U fecamp19 -d fecamp19_db < SeedSQL/dump_data.sql
+```
+
+**5. Test the API**
+
+Open [http://localhost:8000/api/...](http://localhost:8000/api/) in Postman or any API client.
+
+---
+
+### Seed Data
+
+| File | Description |
+| ---- | ----------- |
+| `SeedSQL/site_phase.sql` | Seeds site phases: Closed, Pretest, Camp, Posttest, Certificate, Archived |
+| `SeedSQL/dump_data.sql` | Full mock data dump — truncates and re-inserts all tables |
+
+> `dump_data.sql` uses `TRUNCATE ... CASCADE` so re-running it will wipe and reload all data.
+
+---
 
 **Questions?** Contact **Pao #2 CP**
